@@ -278,3 +278,10 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Playground:** an embed mode (`?embed`): `wcDemo.show/pause`, no history entries, the wheel passed to the page, the map loaded only when the overview first shows.
 - **Removed:** the "From source / to tap" statement (`#fonte`), its sway and the sensor's flight from it; the page goes from the story straight to WATER CONNECT PATH. The dashboard tilt went with the screenshot.
 - **Bar and footer:** "Devices" instead of "Modules"; "AI Engine" (to `#athena`) after Dashboard.
+
+### Hero, problem and roadmap details; LinkedIn; lockup
+- **Hero:** the decks' divider slide as its ground in both themes (cyan-to-navy diagonal, a fan of fine lines drawn in after the entrance with light pulses running along them twice), a larger title with "Intelligence" in cyan.
+- **From source to tap is broken:** rebuilt on the deck's slide 2: big stacked headline, the three figures in a row with their sources, and the deck's own six photographs (cut at full resolution from the PDF, `img/problem/`) in an aligned 2x3 mosaic on the page's columns; the old facts card is gone.
+- **Roadmap sensor:** a callout per stage pinned to the housing as it turns (LED, antenna with signal rings, bracket with a scan, LED with a check), and the LED flares as each stage lights (`js/devices3d.js`: `wcProject`, `wcLed`, `wcRedraw`, `wc-drawn`).
+- **Team:** each photo links to the person's LinkedIn (the LinkedIn mark in the corner).
+- **Footer:** the lockup reads WATER CONNECT then the drop, on its right.

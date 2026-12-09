@@ -59,7 +59,9 @@ function start() {
   function model(name) {
     if (!files[name]) files[name] = loader.loadAsync('assets/models/' + name + '.glb').then(function (g) {
       const box = new THREE.Box3().setFromObject(g.scene);
-      return { root: g.scene, centre: box.getCenter(new THREE.Vector3()), r: box.getBoundingSphere(new THREE.Sphere()).radius };
+      let led = null;
+      g.scene.traverse(function (o) { if (o.material && /^LED/.test(o.material.name || '')) led = o.material; });
+      return { root: g.scene, led, centre: box.getCenter(new THREE.Vector3()), r: box.getBoundingSphere(new THREE.Sphere()).radius };
     });
     return files[name];
   }
@@ -87,6 +89,22 @@ function start() {
     v.sy = t[0]; v.sp = t[1]; v.dirty = true; kick();
   };
 
+
+  // points on the housing (the model's own coordinates, metres): the page pins its callouts to them (the roadmap)
+  const ANCHOR = { led: [0, 0.006, 0.064], antenna: [-0.05, 0.11, 0], bracket: [0.116, -0.045, -0.042], base: [0, -0.1, 0.005] };
+  const tmp = new THREE.Vector3();
+  // where a point of the sensor is on its canvas (CSS px from the canvas's top left), and whether it faces the viewer
+  window.wcProject = function (el, name) {
+    const v = views.find(function (x) { return x.el === el; }), a = ANCHOR[name];
+    if (!v || !v.obj || !v.cam || !a) return null;
+    v.obj.roll.updateMatrixWorld(true);
+    tmp.set(a[0], a[1], a[2]); v.obj.inner.localToWorld(tmp);
+    const front = tmp.z > -0.045;   // the antenna sits on the housing's middle plane: a little slack keeps it from blinking out
+    tmp.project(v.cam);
+    return { x: (tmp.x + 1) / 2 * el.offsetWidth, y: (1 - tmp.y) / 2 * el.offsetHeight, front };
+  };
+  // redraw a view after the page changed something it reads (el.wcLed)
+  window.wcRedraw = function (el) { const v = views.find(function (x) { return x.el === el; }); if (v) { v.dirty = true; kick(); } };
 
   // sizes: each canvas draws at its CSS size times the screen's density (at most 2)
   function size(v) {
@@ -125,7 +143,8 @@ function start() {
       const yaw = new THREE.Group(), pitch = new THREE.Group(), roll = new THREE.Group();
       yaw.add(inner); pitch.add(yaw); roll.add(pitch);
       roll.visible = false; scene.add(roll);
-      v.obj = { yaw, pitch, roll };
+      v.obj = { yaw, pitch, roll, inner };
+      v.led = m.led;
       v.cam = new THREE.PerspectiveCamera(26, 1, 0.01, 10);
       v.r = m.r;
       if (!reduce && !v.el.wcTurn) { v.dy = 1.1; v.since = 1.2; }   // the turn-in, played once it shows (the roadmap's turns with the scroll instead)
@@ -148,6 +167,9 @@ function start() {
     v.obj.pitch.rotation.x = v.pose.pitch + v.sp + v.dp;
     v.obj.roll.rotation.z = v.pose.roll;
     views.forEach(function (x) { if (x.obj) x.obj.roll.visible = x === v; });
+    // the LED's glow: the page can brighten one view's LED for a moment (el.wcLed, 1 = as modelled); the material is
+    // shared by every copy of the model, so it is set for each view as it is drawn
+    if (v.led) v.led.emissiveIntensity = v.el.wcLed || 1;
     renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
     renderer.render(scene, cam);
     const top = gl.height - h;   // WebGL draws from the bottom-left corner
@@ -158,6 +180,7 @@ function start() {
     });
     v.dirty = false;
     if (!v.drawn) { v.drawn = true; v.el.classList.add('is-ready'); }
+    v.el.dispatchEvent(new Event('wc-drawn'));
   }
 
   // one frame loop that only runs while something moves

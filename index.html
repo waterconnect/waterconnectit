@@ -721,6 +721,112 @@
     .demo__frame { padding: 6px; }
     .demo__text .section-head .product-name--lead { font-size: 32px; }
   }
+  /* the roadmap sensor's callouts (.hud over the canvas, placed by the script): a dot on the housing, a short line and a
+     glass chip with the stage's first item; S2 adds signal rings at the antenna, S3 a scan line over the housing */
+  .hud { position: absolute; z-index: 2; pointer-events: none; }
+  .hud__spot { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .4s ease; will-change: transform; }
+  .hud__spot.is-on { opacity: 1; }
+  .hud__spot.is-on.is-hidden { opacity: 0; }
+  .hud__dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #24aacc; box-shadow: 0 0 0 4px rgb(36 170 204 / .25), 0 0 18px rgb(36 170 204 / .9); }
+  .hud__spot.is-on .hud__dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #24aacc; animation: hud-ping 1.6s cubic-bezier(.2, .7, .2, 1) 3; }
+  .hud__line { position: absolute; left: 8px; top: -1px; width: clamp(40px, 5vw, 72px); height: 2px; border-radius: 1px; background: linear-gradient(90deg, #24aacc, rgb(36 170 204 / .2)); transform-origin: 0 50%; transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .7, .2, 1) .1s; }
+  .hud__spot.is-on .hud__line { transform: none; }
+  .hud__chip { position: absolute; left: calc(clamp(40px, 5vw, 72px) + 14px); top: 0; translate: 0 -50%; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; white-space: nowrap;
+    font-size: 14px; font-weight: 700; color: var(--p-ink); background: rgb(17 29 76 / .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 30px -10px rgb(2 0 20 / .7), inset 0 0 0 1px rgb(36 170 204 / .35);
+    opacity: 0; transform: translateX(-8px); transition: opacity .4s ease .25s, transform .5s cubic-bezier(.2, .7, .2, 1) .25s; }
+  .hud__chip b { font-size: 12px; color: #0e0637; background: #24aacc; border-radius: 999px; padding: 2px 7px; }
+  .hud__check { color: #34c496; }
+  .hud__spot.is-on .hud__chip { opacity: 1; transform: none; }
+  /* on the left of the sensor: the line and the chip mirror */
+  .hud__spot.is-left .hud__line { left: auto; right: 8px; transform-origin: 100% 50%; background: linear-gradient(270deg, #24aacc, rgb(36 170 204 / .2)); }
+  .hud__spot.is-left .hud__chip { left: auto; right: calc(clamp(40px, 5vw, 72px) + 14px); transform: translateX(8px); }
+  .hud__spot.is-left.is-on .hud__chip { transform: none; }
+  .hud__waves { position: absolute; left: 0; top: 0; }
+  .hud__waves i { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgb(36 170 204 / .8); opacity: 0; }
+  .hud__spot.is-on .hud__waves i { animation: hud-wave 2.4s cubic-bezier(.2, .7, .2, 1) 2; }
+  .hud__spot.is-on .hud__waves i:nth-child(2) { animation-delay: .35s; }
+  .hud__spot.is-on .hud__waves i:nth-child(3) { animation-delay: .7s; }
+  .hud__scan { position: absolute; left: 12%; right: 12%; top: 10%; height: 2px; border-radius: 2px; opacity: 0;
+    background: linear-gradient(90deg, transparent, #24aacc 30%, #7fe3f7 50%, #24aacc 70%, transparent); box-shadow: 0 0 24px 4px rgb(36 170 204 / .45); }
+  .hud.is-scan .hud__scan { animation: hud-scan 1.8s cubic-bezier(.45, 0, .25, 1) .2s 2; }
+  @keyframes hud-ping { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+  @keyframes hud-wave { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(5.5); opacity: 0; } }
+  @keyframes hud-scan { 0% { top: 12%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 86%; opacity: 0; } }
+  html[data-theme="light"] .hud__chip { background: rgb(255 255 255 / .86); box-shadow: 0 10px 30px -12px rgb(14 6 55 / .3), inset 0 0 0 1px rgb(36 170 204 / .45); }
+  @media (max-width: 1023px) { .hud__chip { font-size: 12px; padding: 5px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .hud { display: none; } }
+  /* ---- the hero, as the decks' divider slide: the cyan-to-navy diagonal (both themes, as in both decks), its fan of
+     fine lines drawn in when the entrance hands over, a few light pulses running along them twice, then still ---- */
+  .hero.hero--product { position: relative; isolation: isolate; overflow: clip;
+    background: linear-gradient(205deg, #288cb2 0%, #1f6a98 22%, #1b4b76 42%, #131c58 66%, #0e0738 88%); }
+  .hero.hero--product::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; z-index: 0; pointer-events: none; background: linear-gradient(180deg, transparent, var(--p-bg)); }
+  .hero > .wrap { position: relative; z-index: 1; }
+  .hero__flow { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .hero__flow svg { display: block; width: 100%; height: 100%; }
+  .hero__lines path { fill: none; stroke: rgb(255 255 255 / .14); stroke-width: 1.1; stroke-dasharray: 2600; stroke-dashoffset: 2600; }
+  html:not(.intro-on) .hero__lines path { animation: hero-draw 2.6s cubic-bezier(.2, .7, .2, 1) .1s forwards; }
+  html:not(.intro-on) .hero__lines path:nth-child(3n + 1) { animation-delay: .25s; }
+  html:not(.intro-on) .hero__lines path:nth-child(3n + 2) { animation-delay: .4s; }
+  .hero__pulse { fill: none; stroke: #7fe3f7; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 90 2600; stroke-dashoffset: 90; opacity: 0; filter: drop-shadow(0 0 6px rgb(36 170 204 / .9)); }
+  html:not(.intro-on) .hero__pulse { animation: hero-pulse 4.8s cubic-bezier(.45, 0, .55, 1) calc(1.6s + var(--d, 0s)) 2; }
+  @keyframes hero-draw { to { stroke-dashoffset: 0; } }
+  @keyframes hero-pulse { 0% { stroke-dashoffset: 90; opacity: 0; } 8% { opacity: .95; } 85% { opacity: .95; } 100% { stroke-dashoffset: -2600; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hero__lines path { stroke-dashoffset: 0; animation: none !important; } .hero__pulse { display: none; } }
+  /* the title as on the slide: larger, Intelligence in the cyan with a soft glow */
+  @media (min-width: 640px) { .hero--product h1 { font-size: calc(var(--ly-scale) * clamp(46px, 4.2vw + 24px, 92px)); } }
+  .hero h1 .hl { color: #24aacc; text-shadow: 0 0 40px rgb(36 170 204 / .45); }
+  .hero h1 .kicker { color: rgb(244 247 249 / .78); }
+  /* the hero stays dark in the light theme too (as the light deck's title and divider slides): its words in white */
+  html[data-theme="light"] .hero.hero--product { --p-ink: #f4f7f9; --ink: #f4f7f9; --p-muted: #c7d3de; --muted: #c7d3de; color: #f4f7f9; }
+  html[data-theme="light"] .hero.hero--product::after { height: 22%; }
+
+  /* ---- the problem, as the deck's slide 2: the stacked headline, the three figures in a row with their sources, and
+     the deck's photographs in an aligned mosaic (two columns, three rows, one radius, one shadow) ---- */
+  .problem { align-items: center; }
+  .problem__text { display: grid; gap: var(--s-6); }
+  .problem__text .section-head { margin: 0; }
+  #problema .problem__title { font-size: clamp(46px, 4.4vw + 16px, 96px); line-height: 1.02; letter-spacing: -0.035em; margin-bottom: var(--s-4); }
+  .figures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .figures > li { display: grid; align-content: start; gap: 4px; padding-inline: var(--s-4); }
+  .figures > li:first-child { padding-left: 0; }
+  .figures > li + li { border-left: 1px solid var(--glass-line); }
+  .figures__value { font-size: clamp(28px, 1.2vw + 20px, 40px); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: var(--p-ink); }
+  .figures__name { font-size: 16px; line-height: 1.35; color: var(--p-muted); }
+  .figures__src { font-size: 13px; color: var(--p-muted); text-decoration: underline; text-underline-offset: 2px; justify-self: start; }
+  .mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--gutter);   /* the page's own gutter, so each column of photos sits on three of the page's columns */
+    height: clamp(460px, calc(100svh - 230px), 680px); margin: 0; }
+  .mosaic__tile { margin: 0; position: relative; overflow: hidden; border-radius: 20px; box-shadow: 0 18px 40px -18px rgb(2 0 20 / .75); background: #0e0637; }
+  .mosaic__tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  .mosaic__tile::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, transparent 55%, rgb(14 6 55 / .28)); }
+  .mosaic__tile:hover img { transform: scale(1.03); }
+  html[data-theme="light"] .mosaic__tile { box-shadow: 0 16px 36px -16px rgb(14 6 55 / .35); }
+  @media (max-width: 1023px) {
+    .problem__text { justify-items: center; text-align: center; }
+    .figures { width: 100%; max-width: 620px; }
+    .figures > li, .figures > li:first-child { padding-inline: var(--s-3); justify-items: center; }
+    .figures__src { justify-self: center; }
+    .mosaic { grid-column: 1 / -1; height: clamp(380px, 96vw, 900px); margin-top: var(--s-6); }
+  }
+  @media (max-width: 639px) {
+    .figures__value { font-size: 24px; }
+    .figures__name { font-size: 13px; }
+    .figures > li, .figures > li:first-child { padding-inline: 8px; }
+    .mosaic { grid-template-rows: repeat(2, minmax(0, 1fr)); height: 300px; }
+    .mosaic__tile:nth-child(n + 5) { display: none; }
+  }
+
+  /* ---- the team: each photo opens the person's LinkedIn (the LinkedIn mark in a corner; the photo zooms on hover) ---- */
+  #team a.tile__media--link { display: block; color: inherit; text-decoration: none; }
+  #team a.tile__media--link > img:first-child { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  #team a.tile__media--link:hover > img:first-child { transform: scale(1.03); }
+  #team .tile__media img.tile__li { position: absolute; inset: auto 12px 12px auto; width: 28px; height: 28px; object-fit: contain; z-index: 1; border-radius: 6px;
+    box-shadow: 0 6px 16px -6px rgb(2 0 20 / .6); transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+  #team a.tile__media--link:hover img.tile__li { transform: translateY(-2px); }
+  #team a.tile__media--link:focus-visible { outline: 2px solid #24aacc; outline-offset: 3px; }
+  @media (max-width: 639px) { #team .tile__media img.tile__li { width: 22px; height: 22px; inset: auto 8px 8px auto; } }
+
+  /* ---- the closing lockup: the name first, the drop on its right (client's request) ---- */
+  .close__lockup { flex-direction: row-reverse; }
   /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
      one face, Open Sauce One: Regular for headlines and text, Bold for the emphasised words, card titles, names and
      figures. Headlines follow the slides: a lead-in in Regular cyan and the key word in Bold ink ("From source to tap is
@@ -883,10 +989,13 @@
 
 <main id="top">
   <section class="hero hero--product" data-sc-act="flow" data-enter aria-labelledby="hero-h">
+    <!-- the divider slide's ground: the cyan-to-navy diagonal and its fan of fine lines, drawn in on load, with a few
+         light pulses running along them twice (water and data on the move), then still -->
+    <div class="hero__flow" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMinYMin slice" focusable="false"><g class="hero__lines"><path d="M-60 600C300 520 90 150 380 -60"/><path d="M-60 614C307 517 101 154 408 -60"/><path d="M-60 629C314 515 113 158 436 -60"/><path d="M-60 643C321 512 124 162 463 -60"/><path d="M-60 657C328 510 135 166 491 -60"/><path d="M-60 672C335 507 147 170 519 -60"/><path d="M-60 686C342 504 158 173 547 -60"/><path d="M-60 700C349 502 169 177 575 -60"/><path d="M-60 715C356 499 180 181 603 -60"/><path d="M-60 729C363 497 192 185 630 -60"/><path d="M-60 743C370 494 203 189 658 -60"/><path d="M-60 758C377 491 214 193 686 -60"/><path d="M-60 772C383 489 226 197 714 -60"/><path d="M-60 787C390 486 237 201 742 -60"/><path d="M-60 801C397 483 248 205 770 -60"/><path d="M-60 815C404 481 260 209 797 -60"/><path d="M-60 830C411 478 271 213 825 -60"/><path d="M-60 844C418 476 282 217 853 -60"/><path d="M-60 858C425 473 293 220 881 -60"/><path d="M-60 873C432 470 305 224 909 -60"/><path d="M-60 887C439 468 316 228 937 -60"/><path d="M-60 901C446 465 327 232 964 -60"/><path d="M-60 916C453 463 339 236 992 -60"/><path d="M-60 930C460 460 350 240 1020 -60"/></g><g><path class="hero__pulse" style="--d:3.1s" d="M-60 643C321 512 124 162 463 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 715C356 499 180 181 603 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 787C390 486 237 201 742 -60"/><path class="hero__pulse" style="--d:3.1s" d="M-60 858C425 473 293 220 881 -60"/><path class="hero__pulse" style="--d:2.2s" d="M-60 916C453 463 339 236 992 -60"/></g></svg></div>
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
-          <h1 id="hero-h"><span class="kicker">From broken systems to smart networks</span> The Water Intelligence Era Starts Here</h1>
+          <h1 id="hero-h"><span class="kicker">From broken systems to smart networks</span> The Water <span class="hl">Intelligence</span> Era Starts Here</h1>
           <p class="hero__lead"><strong>Smart IoT Monitoring Solution for Pollution &amp; Leak Detection.</strong> <span class="hero__more">A sensor in the pipe network measures water quality and flow 24/7; AI flags leaks, theft and contamination on the map.</span></p>
         </div>
       </div>
@@ -902,24 +1011,25 @@
   </section>
 
   <section class="section" id="problema" data-sc-act="flow" aria-labelledby="problema-h">
-    <div class="wrap grid">
-      <div class="span-5">
+    <div class="wrap grid problem">
+      <div class="span-5 problem__text">
         <div class="section-head">
-          <h2 id="problema-h"><span class="hl">From source to tap is</span> <strong>broken</strong></h2>
+          <h2 id="problema-h" class="problem__title"><span class="hl">From source to tap is</span> <strong>broken</strong></h2>
           <p>Periodic checks come after the failure. Meanwhile water drains into the ground or reaches homes contaminated.</p>
         </div>
-        <div class="facts card">
-          <ul class="rows">
-            <li><span class="rows__value">2.1B</span><span class="rows__name">people lack safe water <a class="rows__src" href="https://www.who.int/" rel="noopener">who.int</a></span></li>
-            <li><span class="rows__value">$14B</span><span class="rows__name">lost yearly due to leaks <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></span></li>
-            <li><span class="rows__value">40%</span><span class="rows__name">of losses due to thefts <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></span></li>
-          </ul>
-        </div>
+        <ul class="figures">
+          <li><span class="figures__value">2.1B</span><span class="figures__name">people lack safe water</span><a class="figures__src" href="https://www.who.int/" rel="noopener">who.int</a></li>
+          <li><span class="figures__value">$14B</span><span class="figures__name">lost yearly due to leaks</span><a class="figures__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></li>
+          <li><span class="figures__value">40%</span><span class="figures__name">of losses due to thefts</span><a class="figures__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></li>
+        </ul>
       </div>
-      <div class="pics span-6 start-7">
-        <div class="frame pic-tall"><img width="960" height="540" src="img/rusty-pipe.webp" alt="A rusty pipe with water pouring out" loading="lazy" data-source="client" data-subject="leaking pipe"></div>
-        <div class="frame pic-small"><img width="740" height="408" src="img/pipes-outfall.webp" srcset="img/pipes-outfall-280.jpg 280w, img/pipes-outfall.webp 740w" sizes="(max-width: 639px) 50vw, 33vw" alt="Two pipes discharging murky water into a channel" loading="lazy" data-source="client" data-subject="polluted outfall"></div>
-        <div class="frame pic-small"><img width="641" height="428" src="img/sea-foam.webp" srcset="img/sea-foam-280.webp 280w, img/sea-foam.webp 641w" sizes="(max-width: 639px) 50vw, 33vw" alt="Polluted foam on the surface of the sea" loading="lazy" data-source="client" data-subject="polluted sea"></div>
+      <div class="mosaic span-6 start-7">
+        <figure class="mosaic__tile"><img src="img/problem/rusty-560.webp" srcset="img/problem/rusty-560.webp 560w, img/problem/rusty.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="980" alt="A rusty pipe with water pouring out" loading="lazy" decoding="async" data-source="client" data-subject="leaking pipe"></figure>
+        <figure class="mosaic__tile"><img src="img/problem/tap-560.webp" srcset="img/problem/tap-560.webp 560w, img/problem/tap.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="929" alt="Hands under a kitchen tap" loading="lazy" decoding="async" data-source="client" data-subject="tap water"></figure>
+        <figure class="mosaic__tile"><img src="img/problem/foam-560.webp" srcset="img/problem/foam-560.webp 560w, img/problem/foam.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="980" alt="Polluted foam on the surface of the sea" loading="lazy" decoding="async" data-source="client" data-subject="polluted sea"></figure>
+        <figure class="mosaic__tile"><img src="img/problem/burst-560.webp" srcset="img/problem/burst-560.webp 560w, img/problem/burst.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="980" alt="Water spraying from a burst pipe in the ground" loading="lazy" decoding="async" data-source="client" data-subject="burst pipe"></figure>
+        <figure class="mosaic__tile"><img src="img/problem/wetland-560.webp" srcset="img/problem/wetland-560.webp 560w, img/problem/wetland.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="581" alt="A pipe discharging murky water into a wetland" loading="lazy" decoding="async" data-source="client" data-subject="polluted outfall"></figure>
+        <figure class="mosaic__tile"><img src="img/problem/outfall-560.webp" srcset="img/problem/outfall-560.webp 560w, img/problem/outfall.webp 1100w" sizes="(max-width: 1023px) 46vw, 24vw" width="1100" height="929" alt="Two pipes discharging water into a channel" loading="lazy" decoding="async" data-source="client" data-subject="outfall pipes"></figure>
       </div>
     </div>
   </section>
@@ -1059,6 +1169,15 @@
       <div class="device-stage span-6 start-7">
         <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
         <canvas class="dev3d" data-model="poseidon" data-pose="stage" tabindex="0" role="img" aria-label="The Water Connect sensor in 3D: drag it or use the arrow keys to turn it"></canvas>
+        <!-- one callout per stage, pinned to a point of the sensor (window.wcProject) as it turns: S1 the LED window,
+             S2 the antenna (signal rings), S3 the fixing bracket (a scan runs over the housing), S4 the LED again -->
+        <div class="hud" aria-hidden="true">
+          <div class="hud__spot" data-at="led"><i class="hud__dot"></i><span class="hud__line"></span><span class="hud__chip"><b>S1</b><span class="hud__txt">Calibration</span></span></div>
+          <div class="hud__spot" data-at="antenna"><i class="hud__dot"></i><i class="hud__waves"><i></i><i></i><i></i></i><span class="hud__line"></span><span class="hud__chip"><b>S2</b><span class="hud__txt">Fleet Clustering</span></span></div>
+          <div class="hud__spot" data-at="bracket"><i class="hud__dot"></i><span class="hud__line"></span><span class="hud__chip"><b>S3</b><span class="hud__txt">Predictive Maintenance</span></span></div>
+          <div class="hud__spot" data-at="led"><i class="hud__dot"></i><span class="hud__line"></span><span class="hud__chip"><b>S4</b><span class="hud__txt">Certifications</span><svg class="hud__check" viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <i class="hud__scan"></i>
+        </div>
       </div>
     </div>
     </div>
@@ -1089,19 +1208,19 @@
       </div>
       <div class="grid" data-sc-parallax="1">
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.webp" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <a class="tile__media tile__media--link" href="https://www.linkedin.com/in/giorgio-ubbriaco/" target="_blank" rel="noopener" aria-label="Giorgio Ubbriaco on LinkedIn"><img width="263" height="334" src="img/giorgio-ubbriaco.webp" alt="" loading="lazy" data-source="client" data-subject="portrait"><img class="tile__li" src="img/icons/linkedin.svg" alt="" width="28" height="28"></a>
           <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts"><span class="role">Chief Executive Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.webp" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <a class="tile__media tile__media--link" href="https://www.linkedin.com/in/francesco-nicoletti-42b300221/" target="_blank" rel="noopener" aria-label="Francesco Nicoletti on LinkedIn"><img width="361" height="443" src="img/francesco-nicoletti.webp" alt="" loading="lazy" data-source="client" data-subject="portrait"><img class="tile__li" src="img/icons/linkedin.svg" alt="" width="28" height="28"></a>
           <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts"><span class="role">Chief Commercial Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="560" height="539" src="img/vincenzo-altomare.webp" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <a class="tile__media tile__media--link" href="https://www.linkedin.com/in/vincenzo-altomare-73370a221/" target="_blank" rel="noopener" aria-label="Vincenzo Altomare on LinkedIn"><img width="560" height="539" src="img/vincenzo-altomare.webp" alt="" loading="lazy" data-source="client" data-subject="portrait"><img class="tile__li" src="img/icons/linkedin.svg" alt="" width="28" height="28"></a>
           <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts"><span class="role">Chief Innovation Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
-          <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.webp" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
+          <a class="tile__media tile__media--link" href="https://www.linkedin.com/in/vittoriofolino/" target="_blank" rel="noopener" aria-label="Vittorio Folino on LinkedIn"><img width="260" height="347" src="img/vittorio-folino.webp" alt="" loading="lazy" data-source="client" data-subject="portrait"><img class="tile__li" src="img/icons/linkedin.svg" alt="" width="28" height="28"></a>
           <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts"><span class="role">Chief Technology Officer</span></p>
         </article>
       </div>
@@ -1148,14 +1267,14 @@
     ['.nav__links .nav__link', 'all', 'html', ['Dispositivi', 'Dashboard', 'Motore AI', 'Mercato', 'Team', 'Demo']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
-    ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della Water Intelligence inizia qui'],
+    ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della Water <span class="hl">Intelligence</span> inizia qui'],
     ['.hero__lead', 0, 'html', '<strong>Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite.</strong> <span class="hero__more">Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7; l’AI segnala perdite, furti e contaminazioni sulla mappa.</span>'],
     ['.hero-scene', 0, 'aria-label', 'Una valle verde con l’acqua limpida; dietro, inclinati sulle diagonali, il sensore Water Connect a destra e la dashboard Olympus a sinistra'],
     ['#problema-h', 0, 'html', '<span class="hl">Dalla fonte al rubinetto, il sistema è</span> <strong>rotto</strong>'],
     ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
-    ['.facts .rows__value', 'all', 'html', ['2,1&nbsp;mld', '14&nbsp;mld&nbsp;$', '40%']],
-    ['.facts .rows__name', 'all', 'html', ['persone senza acqua sicura <a class="rows__src" href="https://www.who.int/" rel="noopener">who.int</a>', 'persi ogni anno per le perdite <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a>', 'delle perdite è dovuto ai furti <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a>']],
-    ['#problema .frame img', 'all', 'alt', ['Un tubo arrugginito da cui esce acqua', 'Due tubi che scaricano acqua torbida in un canale', 'Schiuma inquinata sulla superficie del mare']],
+    ['.figures__value', 'all', 'html', ['2,1&nbsp;mld', '14&nbsp;mld&nbsp;$', '40%']],
+    ['.figures__name', 'all', 'html', ['persone senza acqua sicura', 'persi ogni anno per le perdite', 'delle perdite è dovuto ai furti']],
+    ['.mosaic img', 'all', 'alt', ['Un tubo arrugginito da cui esce acqua', 'Mani sotto il rubinetto di una cucina', 'Schiuma inquinata sulla superficie del mare', 'Acqua che zampilla da un tubo rotto nel terreno', 'Un tubo che scarica acqua torbida in una zona umida', 'Due tubi che scaricano acqua in un canale']],
     ['#moduli-h', 0, 'html', 'Dai punti ciechi al <strong>pieno controllo</strong>'],
     ['#moduli .card h3', 'all', 'html', ['Protezione dalla contaminazione', 'Prevenzione di perdite e furti', 'Conformità dell’acqua potabile']],
     ['#moduli .card > p:not(.t-label)', 'all', 'html', [
@@ -1188,6 +1307,7 @@
     ['#percorso-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Quattro fasi verso il mercato'],
     ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
     ['.steps p', 'all', 'html', ['Calibrazione, Energy Harvesting', 'Clustering della flotta, Gestione dei dati', 'Rilevamento anomalie, Manutenzione predittiva', 'Certificazioni, Preparazione al mercato']],
+    ['.hud__txt', 'all', 'html', ['Calibrazione', 'Clustering della flotta', 'Manutenzione predittiva', 'Certificazioni']],
     ['.device-stage .dev3d', 0, 'aria-label', 'Il sensore Water Connect in 3D: trascinalo o usa le frecce per girarlo'],
     ['#moduli .dev3d', 'all', 'aria-label', ['Il sensore Poseidon in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Echo in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Hygea in 3D: trascinalo o usa le frecce per girarlo']],
     ['#mercato-h', 0, 'html', '<span class="kicker">Dove ci collochiamo nel mercato</span> Un’opportunità enorme'],
@@ -1199,6 +1319,7 @@
     ['.chart', 0, 'aria-label', 'Dimensione del mercato in miliardi di dollari, dal 2024 al 2034: 19; 21,4; 24,1; 27,1; 30,5; 34,3; 38,5; 43,4; 48,8; 54,9; 61,7'],
     ['.chart', 0, 'data-unit', 'Dimensione del mercato (miliardi di USD)'],
     ['#team-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT TEAM</span> Un solo stack, dai sensori all’AI'],
+    ['#team .tile__media--link', 'all', 'aria-label', ['Giorgio Ubbriaco su LinkedIn', 'Francesco Nicoletti su LinkedIn', 'Vincenzo Altomare su LinkedIn', 'Vittorio Folino su LinkedIn']],
     ['#close-h', 0, 'html', 'Ecco come raggiungerci'],
     ['#contact .btn__label', 0, 'html', 'Contattaci'],
     ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
@@ -1784,6 +1905,42 @@ addEventListener('DOMContentLoaded', function () {
     return TURN[TURN.length - 1];
   }
   var turnKey = '';
+  // the sensor's callouts: the stage in view shows its own, pinned to its point of the housing and redrawn with every
+  // frame of the sensor (wc-drawn); the chip sits on the side of the sensor its point is on. When a stage lights, the
+  // LED flares and eases back (el.wcLed), S2 sends signal rings from the antenna, S3 runs a scan over the housing
+  var hud = sec.querySelector('.hud'), spots = hud ? [].slice.call(hud.querySelectorAll('.hud__spot')) : [], hudOn = -2, flare = 0;
+  function placeHud() {
+    if (!hud || !window.wcProject) return;
+    hud.style.left = land.offsetLeft + 'px'; hud.style.top = land.offsetTop + 'px';
+    hud.style.width = land.offsetWidth + 'px'; hud.style.height = land.offsetHeight + 'px';
+    spots.forEach(function (sp, i) {
+      if (i !== hudOn) return;
+      var pt = window.wcProject(land, sp.dataset.at);
+      if (!pt) return;
+      sp.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0)';
+      sp.classList.toggle('is-left', pt.x < land.offsetWidth / 2);
+      sp.classList.toggle('is-hidden', !pt.front);
+    });
+  }
+  function flareLed() {
+    cancelAnimationFrame(flare);
+    var t0 = performance.now();
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / 1100);
+      land.wcLed = 1 + 5 * Math.pow(1 - k, 2);
+      if (window.wcRedraw) window.wcRedraw(land);
+      if (k < 1) flare = requestAnimationFrame(step);
+    })(t0);
+  }
+  function stageHud(i) {
+    if (!hud || i === hudOn) return;
+    hudOn = i;
+    spots.forEach(function (sp, j) { sp.classList.toggle('is-on', j === i); });
+    hud.classList.toggle('is-scan', i === 2);
+    if (i >= 0) flareLed();
+    placeHud();
+  }
+  land.addEventListener('wc-drawn', placeHud);
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages
@@ -1795,6 +1952,9 @@ addEventListener('DOMContentLoaded', function () {
     } else {
       steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= LIT[i]); });
     }
+    // the callout: the last stage lit (none before S1, none where the sensor isn't shown)
+    var lit = -1; LIT.forEach(function (t, i) { if (p >= t) lit = i; });
+    stageHud(land.offsetParent !== null && innerWidth >= 640 ? lit : -1);
     // snap stops just after each stage lights (pinned layouts only), so S4 is held before the page moves on
     var want = innerWidth < 640 ? '' : LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
     if (sec.dataset.snap !== want) sec.dataset.snap = want;
