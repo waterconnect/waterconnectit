@@ -320,3 +320,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Poseidon in the river; the roadmap's device on phones
 - **Landscape story:** Poseidon now lands in the river, Hygea on the grass right of the river (it sat on the valley's edge), Echo on the grass behind it.
 - **Roadmap on phones:** pinned like the story and the demos, with the 3D sensor in its ring and its moves (LED flare, signal rings, scan), the current stage and dots to pick a stage; it was unpinned and the sensor hidden under 640px. Under reduced motion it scrolls as a plain section.
+
+### The demo's own map in the screenshots
+- The phone mockups' screenshots (`img/phone/`) and the Olympus view in the landscape story (`img/olympus-overview*.webp`) were captured without WebGL, so the playground had fallen back to its raster map; recaptured with WebGL on, they now show the demo's MapLibre vector map. `tools/cdp_shot.mjs` turns WebGL on for every capture.
+- The story's Olympus view is now captured in the same state as the laptop at Scalability (embed mode, `wcDemo.show('scale')`, 1360x860), so both maps have the same framing; before, it was the overview's opening view, wider and with other clusters.
