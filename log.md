@@ -264,3 +264,11 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### The roadmap's sensor turns with the scroll
 - **Client's request (it barely turned):** pinned, the 3D sensor now makes one full turn across the four stages, settling on a different view at each snap stop (S1 three-quarter on the logo, S2 the other side, S3 from behind and above, S4 back to the front), eased between stops; on its flight from the statement it spins in and unwinds as it lands. The page's scrolling and snap stops are unchanged; the drag still works on top.
+
+## 2026-12-09
+
+### Aligned with the new decks (dark and light)
+- **Source:** `WaterConnectPitchDark.pdf` and `WaterConnectPitchLight.pdf` replace the old pitch PDF as the reference (client's request: same colours, font and exact wording).
+- **Type:** the whole page in Open Sauce One Regular/Bold (the decks' only face); IBM Plex removed.
+- **Colours:** dark cards in the decks' deep blue; light ground `#f8fafc`, white cards, muted `#5f6e82`, CONNECT `#2a6f97`; the market chart now has cyan bars on the card in both themes; the dark footer takes the last slide's cyan-to-navy diagonal.
+- **Copy from the slides:** hero "From broken systems to smart networks / The Water Intelligence Era Starts Here" with "Smart IoT Monitoring Solution for Pollution & Leak Detection"; "From source to tap is **broken**" with the facts and their sources (2.1B, $14B, 40%); "From blind spots to full control"; the module taglines; Olympus "Monitoring Dashboard" and Athena "AI Engine" with the benefit cards' words; WATER CONNECT PATH; "Where we stand in the market / The Opportunity is Massive", "A rapidly expanding market", $61.7B and 12.5% CAGR, "Where legacy stops we start"; WATER CONNECT TEAM "One stack, from sensors to AI" and the C-level roles in pills; footer "The Water Intelligence Era Starts Here". Italian updated.

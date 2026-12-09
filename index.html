@@ -15,16 +15,14 @@
 <!-- <link rel="canonical" href="https://[dominio del cliente]/"> -->
 <meta name="site-kind" content="tech">
 <meta name="page-type" content="product">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<!-- the WATER CONNECT name is drawn by the entrance at once: fetch its font file straight away -->
+<!-- the decks' only typeface, Open Sauce One, Regular and Bold (WaterConnectPitchDark/Light.pdf): the whole page is set in it.
+     The entrance draws the name in Bold at once, so both files are fetched straight away -->
 <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/files/open-sauce-one-latin-700-normal.woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- the name in the entrance, as the slides set it; loaded without blocking the first paint -->
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css" media="print" onload="this.media='all'">
+<link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/files/open-sauce-one-latin-400-normal.woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css">
 <!-- Lenis: smooth scrolling, so every scroll-driven move (parallax, the roadmap, the statement sway) glides instead of stepping -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css">
 <link rel="stylesheet" href="assets/system.css">
@@ -39,10 +37,10 @@
   --p-accent: #24aacc; --p-accent-ink: #0e0637; --p-action: #24aacc; --p-action-ink: #0e0637;
   --p-inv-bg: #f4f7f9; --p-inv-surface: #e1e4eb; --p-inv-ink: #0e0637; --p-inv-muted: #575b7e;
   --p-inv-accent: #0e0637; --p-inv-accent-ink: #f4f7f9; --p-inv-action: #0e0637; --p-inv-action-ink: #f4f7f9;
-  --font-display: "IBM Plex Sans", system-ui, sans-serif;
-  --font-text: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
+  --font-display: "Open Sauce One", system-ui, sans-serif;
+  --font-text: "Open Sauce One", system-ui, sans-serif;
+  --font-mono: "Open Sauce One", system-ui, sans-serif;
+  --display-weight: 400;
   --display-tracking: -0.025em;
   --display-tracking-xl: -0.035em;
   --ly-scale: 0.98;
@@ -52,7 +50,7 @@
 <!-- a reload always opens on the first screen: no restored scroll position, no #section left in the address -->
 <script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);addEventListener('load',function(){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})});addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)})}catch(e){}})()</script>
 <script>(function(){try{if(localStorage.getItem('wc-lang')==='it')document.documentElement.lang='it'}catch(e){}})()</script>
-<script>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f4f7f9')}}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f8fafc')}}catch(e){}})()</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
@@ -84,7 +82,8 @@
   /* the glass card: the client's recipe in the brand colours (#aab7c4 fill, the frost, the shadow in the navy),
      seamless with the ground: no border, no light lines, no inner highlight; every card, frame and dropdown is one */
   :root {
-    --gc-bg: rgb(170 183 196 / .16);
+    /* the decks' card: a deep blue pane a step lighter than the navy (#132c55 to #111d4c) */
+    --gc-bg: linear-gradient(160deg, rgb(21 48 92 / .62), rgb(17 29 76 / .5));
     --gc-blur: blur(31px) saturate(160%);
     --gc-line: transparent;
     --gc-sh: 0 8px 32px rgb(2 0 20 / .35);
@@ -688,25 +687,26 @@
   /* the light theme: the brand's #f4f7f9 as the ground, the navy as the ink, the cyan kept for the action and the
      WATER word, a deeper cyan for accent text (it reads on the light ground), white frosted glass, softer lights */
   html[data-theme="light"] {
-    --p-bg: #f4f7f9; --p-surface: #e6ecf1; --p-ink: #0e0637; --p-muted: #4d5874;
+    --p-bg: #f8fafc; --p-surface: #e8eef3; --p-ink: #0e0637; --p-muted: #5f6e82;
     --p-accent: #0f7f9e; --p-accent-ink: #f4f7f9; --p-action: #24aacc; --p-action-ink: #0e0637;
     --p-inv-bg: #0e0637; --p-inv-surface: #161240; --p-inv-ink: #f4f7f9; --p-inv-muted: #aab7c4;
     --p-inv-accent: #24aacc; --p-inv-accent-ink: #0e0637; --p-inv-action: #24aacc; --p-inv-action-ink: #0e0637;
-    --gc-bg: rgb(255 255 255 / .55); --gc-sh: 0 8px 32px rgb(14 6 55 / .12);
+    --gc-bg: rgb(255 255 255 / .84); --gc-sh: 0 10px 30px -6px rgb(14 6 55 / .16);
     --glass-line: rgb(14 6 55 / .1);
     color-scheme: light;
   }
   html[data-theme="light"] footer.closing { --bg: var(--p-bg); --surface: var(--p-surface); --ink: var(--p-ink); --muted: var(--p-muted); --accent: var(--p-accent); --action: var(--p-action); --action-ink: var(--p-action-ink); color: var(--p-ink); }
-  html[data-theme="light"] :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card) { --orb-o: .5; }
+  html[data-theme="light"] :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card) { --orb-o: .32; }
   html[data-theme="light"] header.nav .nav__bar { box-shadow: 0 12px 40px -16px rgb(14 6 55 / .25); }
   /* light theme: a thinner frost so the bar's end lights read on white, in cyan and green (the blue goes heavy on white) */
   html[data-theme="light"] header.nav .nav__bar { --bar-l1: rgb(36 170 204); --bar-l2: rgb(52 196 150); }
-  html[data-theme="light"] header.nav .nav__bar::before { background: linear-gradient(160deg, rgb(255 255 255 / .6), rgb(244 247 249 / .48)); }
+  html[data-theme="light"] header.nav .nav__bar::before { background: linear-gradient(160deg, rgb(255 255 255 / .6), rgb(248 250 252 / .48)); }
   html[data-theme="light"] header.nav .nav__bar::after { opacity: .55; }
-  html[data-theme="light"] header.nav .nav__menu > .wrap { background: linear-gradient(160deg, rgb(255 255 255 / .75), rgb(244 247 249 / .6)); }
-  html[data-theme="light"] .nav.is-open .nav__links { background: rgb(244 247 249 / .86); }
+  html[data-theme="light"] header.nav .nav__menu > .wrap { background: linear-gradient(160deg, rgb(255 255 255 / .75), rgb(248 250 252 / .6)); }
+  html[data-theme="light"] .nav.is-open .nav__links { background: rgb(248 250 252 / .86); }
   html[data-theme="light"] .theme-toggle { background: rgb(14 6 55 / .06); }
-  html[data-theme="light"] .logo-name, html[data-theme="light"] .intro__name { color: #0e0637; }
+  /* the light deck sets CONNECT in its deep water blue (#2a6f97), WATER in the cyan */
+  html[data-theme="light"] .logo-name, html[data-theme="light"] .intro__name { color: #2a6f97; }
   /* the entrance drop on the light ground: its navy base turned grey there, so it fills with water blue instead */
   html[data-theme="light"] .intro__drop > path:nth-of-type(2) { fill: rgb(36 170 204 / .3); }
   html[data-theme="light"] #drop-body stop { stop-color: #1e9fd0; }
@@ -721,7 +721,7 @@
   .product-name, .card .t-label.product-name { font-family: "Open Sauce One", var(--font-display); font-weight: 700; font-size: clamp(30px, 1.4vw + 24px, 42px); line-height: 1.05; letter-spacing: -0.01em; color: #24aacc; }
   /* module cards: the name and its heading centred over the card */
   #moduli .card > .product-name, #moduli .card > h3 { text-align: center; justify-self: stretch; }
-  #dashboard .section-head .product-name--lead { margin: 0 0 var(--s-2); max-width: none; line-height: 1.05; font-size: clamp(36px, 2vw + 28px, 56px); color: #24aacc; }
+  #dashboard .section-head .product-name--lead, #athena .section-head .product-name--lead { margin: 0 0 var(--s-2); max-width: none; line-height: 1.05; font-size: clamp(36px, 2vw + 28px, 56px); color: #24aacc; }
   html[data-theme="light"] #dashboard .section-head .product-name--lead { color: #0f7f9e; }
   html[data-theme="light"] .product-name, html[data-theme="light"] .card .t-label.product-name { color: #0f7f9e; }
   html[data-theme="light"] .app-shot__bar i { background: rgb(14 6 55 / .2); }
@@ -735,6 +735,61 @@
     background-image: linear-gradient(180deg, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 52%), linear-gradient(100deg, rgb(36 170 204 / .95), rgb(14 6 55 / .9));
     filter: drop-shadow(0 18px 40px rgb(36 170 204 / .25));
   }
+
+  /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
+     one face, Open Sauce One: Regular for headlines and text, Bold for the emphasised words, card titles, names and
+     figures. Headlines follow the slides: a lead-in in Regular cyan and the key word in Bold ink ("From source to tap is
+     broken"); a divider line is a quiet Regular kicker over a Bold statement ("From broken systems to smart networks /
+     The Water Intelligence Era Starts Here") */
+  h1, h2 { font-weight: 400; letter-spacing: -0.025em; }
+  :is(h1, h2, .section-head p, .market-legacy) strong { font-weight: 700; color: var(--p-ink); }
+  h2 .hl, .section-head p .hl { color: #24aacc; }
+  .kicker { display: block; font-weight: 400; font-size: .5em; line-height: 1.2; letter-spacing: -0.01em; color: var(--p-muted); margin-bottom: .35em; }
+  .hero h1, #mercato-h { font-weight: 700; letter-spacing: -0.03em; }
+  #mercato-h .kicker { font-size: .56em; }
+  .hero h1 .kicker { font-size: .42em; }
+  /* a kicker set as the slides set the name: WATER CONNECT PATH / TEAM in Bold capitals, WATER in cyan */
+  .kicker--name { font-weight: 700; font-size: .62em; letter-spacing: -0.02em; color: var(--p-ink); }
+  .hero__lead strong { font-weight: 700; color: var(--p-ink); }
+  h3, .card > h3, .tile__head > h3, .steps h3, .story__steps h3, :is(#dashboard, #athena) .rows .rows__name { font-weight: 700; letter-spacing: -0.015em; }
+  .btn, .nav__link, .lang-toggle { font-weight: 700; }
+  .footer__lede { font-weight: 700; }
+  /* module and product names in Bold capitals, in the ink (the slides' POSEIDON, ECHO, HYGEA, OLYMPUS, ATHENA) */
+  .product-name, .card .t-label.product-name, :is(#dashboard, #athena) .section-head .product-name--lead, .story__tag.product-name { text-transform: uppercase; letter-spacing: -0.015em; }
+  .product-name, .card .t-label.product-name, :is(#dashboard, #athena) .section-head .product-name--lead { color: var(--p-ink); }
+  html[data-theme="light"] :is(.product-name, .card .t-label.product-name, #dashboard .section-head .product-name--lead, #athena .section-head .product-name--lead) { color: var(--p-ink); }
+  .story__tag--now { text-transform: none; }
+  /* the facts: the figure in Bold, its source underneath, small and underlined as on the slide */
+  .facts .rows__value { font-weight: 700; color: var(--p-ink); }
+  .facts .rows__name { display: grid; justify-items: end; gap: 2px; }
+  .rows__src { font-size: 13px; color: var(--p-muted); text-decoration: underline; text-underline-offset: 2px; }
+  /* the market: two figures side by side with a rule between them, the second in cyan */
+  /* inline grids, so the pair reads as one row of figures (the second one isn't a block of its own off the lines) */
+  .market-stats { margin: var(--s-6) 0 var(--s-4); }
+  .market-stats > p { margin: 0; display: inline-grid; gap: 4px; vertical-align: top; }
+  .market-stats > p + p { margin-left: var(--s-6); }
+  .market-stats { white-space: nowrap; }
+  .market-stats > p { white-space: normal; max-width: calc(50% - var(--s-6)); }
+  @media (max-width: 639px) { #mercato .market-stats > p + p { margin-left: var(--s-4); padding-left: var(--s-4); } #mercato .market-stats > p { max-width: calc(50% - var(--s-4)); } }
+  .market-stats > p + p { padding-left: var(--s-6); border-left: 1px solid var(--glass-line); }
+  .market-stats span:not(.market-stat) { font-size: var(--t-small); color: var(--p-muted); }
+  .market-stat { font-weight: 700; margin: 0; line-height: 1; }
+  .market-stat--accent { color: #24aacc; }
+  .market-legacy strong { color: #24aacc; }
+
+  /* a phone keeps the hero to one screen: the deck's line stays, the explanation waits for the sections below */
+  @media (max-width: 639px) { .hero__more { display: none; } }
+  /* the team's roles in the slides' pill: a cyan outline round the title */
+  #team .tile__facts .role { display: inline-block; padding: 3px 12px; border: 1px solid #24aacc; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.4; color: #24aacc; }
+  html[data-theme="light"] #team .tile__facts .role { color: #0f7f9e; background: #fff; }
+  @media (max-width: 639px) { #team .tile__facts .role { font-size: 11px; padding: 2px 8px; } }
+  /* the market chart as on the slide: cyan bars on the card, the words in the ink (both themes) */
+  .chart { background: var(--gc-bg); --p-accent-ink: #f4f7f9; box-shadow: var(--gc-sh); }
+  .chart__bar { background: linear-gradient(180deg, #24aacc, #1e98bb); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 18px 30px -18px rgb(36 170 204 / .5); }
+  /* the closing, as the deck's last slide: the diagonal from the water cyan (#288cb2) into the navy, in the dark theme */
+  footer.closing { background: linear-gradient(150deg, #288cb2 0%, #1b4b76 38%, #0e0738 82%); }
+  html[data-theme="light"] footer.closing { background: var(--p-bg); }
+  html[data-theme="light"] .market-stat--accent, html[data-theme="light"] .market-legacy strong { color: #0f7f9e; }
 </style>
 </head>
 <body>
@@ -845,8 +900,8 @@
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
-          <h1 id="hero-h">Smart IoT monitoring for water networks</h1>
-          <p class="hero__lead">A sensor in the pipe network measures water quality and flow 24/7. AI flags leaks, theft and contamination on the map before they turn into a cost.</p>
+          <h1 id="hero-h"><span class="kicker">From broken systems to smart networks</span> The Water Intelligence Era Starts Here</h1>
+          <p class="hero__lead"><strong>Smart IoT Monitoring Solution for Pollution &amp; Leak Detection.</strong> <span class="hero__more">A sensor in the pipe network measures water quality and flow 24/7; AI flags leaks, theft and contamination on the map.</span></p>
         </div>
       </div>
       <div class="hero__stage">
@@ -864,14 +919,14 @@
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
-          <h2 id="problema-h">From source to tap is broken. <span class="muted">Mostly, nobody sees it in time.</span></h2>
+          <h2 id="problema-h"><span class="hl">From source to tap is</span> <strong>broken</strong></h2>
           <p>Periodic checks come after the failure. Meanwhile water drains into the ground or reaches homes contaminated.</p>
         </div>
         <div class="facts card">
           <ul class="rows">
-            <li><span class="rows__value">2B</span><span class="rows__name">people drink contaminated water</span></li>
-            <li><span class="rows__value">$14B</span><span class="rows__name">lost every year due to leaks</span></li>
-            <li><span class="rows__value">40%</span><span class="rows__name">of water is lost due to thefts</span></li>
+            <li><span class="rows__value">2.1B</span><span class="rows__name">people lack safe water <a class="rows__src" href="https://www.who.int/" rel="noopener">who.int</a></span></li>
+            <li><span class="rows__value">$14B</span><span class="rows__name">lost yearly due to leaks <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></span></li>
+            <li><span class="rows__value">40%</span><span class="rows__name">of losses due to thefts <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></span></li>
           </ul>
         </div>
       </div>
@@ -886,25 +941,25 @@
   <section class="section" id="moduli" data-sc-act="flow" aria-labelledby="moduli-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="moduli-h">Three modules for three network risks</h2>
+        <h2 id="moduli-h">From blind spots to <strong>full control</strong></h2>
       </div>
       <div class="grid" data-sc-parallax="1">
         <article class="card card--row span-4">
           <p class="t-label product-name">Poseidon</p>
-          <h3>Detects contamination</h3>
-          <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
+          <h3>Safeguarding against contamination</h3>
+          <p>It measures water quality continuously and alerts you the moment a pollutant enters.</p>
           <div class="panel panel--inset"><canvas class="dev3d" data-model="poseidon" data-pose="card" tabindex="0" role="img" aria-label="The Poseidon sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Echo</p>
-          <h3>Finds leaks and theft</h3>
-          <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
+          <h3>Preventing water loss and thefts</h3>
+          <p>It spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
           <div class="panel panel--inset"><canvas class="dev3d" data-model="echo" data-pose="card" tabindex="0" role="img" aria-label="The Echo sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Hygea</p>
-          <h3>Proves the water is safe</h3>
-          <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
+          <h3>Guaranteeing safe water compliance</h3>
+          <p>It keeps the quality record regulators ask for, from source to tap.</p>
           <div class="panel panel--inset"><canvas class="dev3d" data-model="hygea" data-pose="card" tabindex="0" role="img" aria-label="The Hygea sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
       </div>
@@ -916,7 +971,7 @@
       <div class="group">
         <div class="section-head">
           <p class="product-name product-name--lead">Olympus</p>
-          <h2 id="dashboard-h">The Water Connect dashboard</h2>
+          <h2 id="dashboard-h">Monitoring Dashboard</h2>
           <p>Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
         </div>
         <div class="app-shot" role="img" aria-label="The Olympus dashboard: the views on the left, key figures across the top, the network map with its sensors in the middle, live alerts and Athena's prediction on the right">
@@ -926,10 +981,10 @@
       </div>
       <div class="grid">
         <ul class="rows span-5">
-          <li><span class="rows__name">Cost reduction<p>Lower operational costs by stopping leaks early.</p></span></li>
-          <li><span class="rows__name">Risk mitigation<p>Ensure potability and avoid environmental fines.</p></span></li>
-          <li><span class="rows__name">Tracking<p>Pinpoint issues on the map in real time.</p></span></li>
-          <li><span class="rows__name">Scalability<p>Expand your network with zero overhead.</p></span></li>
+          <li><span class="rows__name">Cost Reduction<p>Cuts costs and NRW</p></span></li>
+          <li><span class="rows__name">Risk Mitigation<p>Safe water, zero fines</p></span></li>
+          <li><span class="rows__name">Real-Time Tracking<p>Live data from sensors</p></span></li>
+          <li><span class="rows__name">Scalability<p>No limits on growth</p></span></li>
         </ul>
         <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: the sensors along the river valley, grouped by town, each with its status">
           <div class="app-shot__screen"><img width="1386" height="1040" src="img/dashboard-map.webp" srcset="img/dashboard-map-640.webp 640w, img/dashboard-map.webp 1386w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="sensor map"></div>
@@ -942,14 +997,14 @@
     <div class="wrap">
       <div class="section-head">
         <p class="product-name product-name--lead">Athena</p>
-        <h2 id="athena-h">The AI engine behind Olympus</h2>
+        <h2 id="athena-h">AI Engine</h2>
         <p>Athena reads every sensor's data as it arrives, so the network's problems surface before they turn into a cost.</p>
       </div>
       <div class="grid">
         <ul class="rows span-5">
-          <li><span class="rows__name">Anomaly detection<p>Spots leaks and pollution as they start.</p></span></li>
-          <li><span class="rows__name">Data insights<p>Turns readings into decisions for the crews.</p></span></li>
-          <li><span class="rows__name">Failure prediction<p>Flags pipes at risk before they give way.</p></span></li>
+          <li><span class="rows__name">Anomaly Detection<p>Spots leaks and pollution</p></span></li>
+          <li><span class="rows__name">Data Insights<p>Turn data into decisions</p></span></li>
+          <li><span class="rows__name">Failure Prediction<p>Acts before pipes break</p></span></li>
         </ul>
         <div class="app-shot app-shot--map span-6 start-7" role="img" aria-label="Athena in the Olympus dashboard: anomalies over the last 30 days, the network's health scores and its forecasts">
           <div class="app-shot__screen"><img width="1440" height="900" src="img/athena.webp" srcset="img/athena-640.webp 640w, img/athena.webp 1440w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="Athena view"></div>
@@ -1004,13 +1059,13 @@
     <div class="wrap grid">
       <div class="span-6">
         <div class="section-head">
-          <h2 id="percorso-h">Four stages to market</h2>
+          <h2 id="percorso-h"><span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Four stages to market</h2>
         </div>
         <ol class="steps">
-          <li><span class="step-num">S1</span><h3>Monitoring</h3><p>Sensor calibration and energy harvesting.</p></li>
-          <li><span class="step-num">S2</span><h3>Integration</h3><p>Fleet clustering and data management.</p></li>
-          <li><span class="step-num">S3</span><h3>Modeling</h3><p>Anomaly detection and predictive maintenance.</p></li>
-          <li><span class="step-num">S4</span><h3>Validation</h3><p>Certifications and market readiness.</p></li>
+          <li><span class="step-num">S1</span><h3>Monitoring</h3><p>Calibration, Energy Harvesting</p></li>
+          <li><span class="step-num">S2</span><h3>Integration</h3><p>Fleet Clustering, Data Management</p></li>
+          <li><span class="step-num">S3</span><h3>Modeling</h3><p>Anomaly Detection, Predictive Maintenance</p></li>
+          <li><span class="step-num">S4</span><h3>Validation</h3><p>Certifications, Market Readiness</p></li>
         </ol>
       </div>
       <div class="device-stage span-6 start-7">
@@ -1025,38 +1080,41 @@
     <div class="wrap grid">
       <div class="span-5">
         <div class="section-head">
-          <h2 id="mercato-h">A market growing 12.5% a year</h2>
-          <p>Smart water monitoring grows from $19B to $61.7B between 2024 and 2034. Most operators still run legacy systems and periodic readings.</p>
+          <h2 id="mercato-h"><span class="kicker">Where we stand in the market</span> The Opportunity is Massive</h2>
+          <p><span class="hl">A rapidly expanding</span> <strong>market</strong>: smart water monitoring grows from $19B in 2024 to $61.7B in 2034.</p>
         </div>
-        <p class="market-stat">$61.7B by 2034</p>
-        <p>Water Connect works in real time, with AI and automation.</p>
+        <div class="market-stats">
+          <p><span class="market-stat">$61.7B</span><span>market size by 2034</span></p>
+          <p><span class="market-stat market-stat--accent">12.5%</span><span>CAGR 2024–2034</span></p>
+        </div>
+        <p class="market-legacy">Where legacy stops <strong>we start</strong>: periodic readings give way to real time, AI &amp; automation.</p>
         <p class="footnote">Source: <a href="https://market.us/" rel="noopener">market.us</a> (2024)</p>
       </div>
-      <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit="USD billion" role="group" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7"></figure>
+      <figure class="chart span-6 start-7" data-sc-parallax="-0.6" data-chart='[[2024,19],[2025,21.4],[2026,24.1],[2027,27.1],[2028,30.5],[2029,34.3],[2030,38.5],[2031,43.4],[2032,48.8],[2033,54.9],[2034,61.7]]' data-max="70" data-unit="Market Size (USD Billion)" role="group" aria-label="Market size in billions of US dollars, 2024 to 2034: 19, 21.4, 24.1, 27.1, 30.5, 34.3, 38.5, 43.4, 48.8, 54.9, 61.7"></figure>
     </div>
   </section>
 
   <section class="section" id="team" data-sc-act="flow" aria-labelledby="team-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="team-h">The Water Connect team. <span class="muted">Four engineers, from sensor to model.</span></h2>
+        <h2 id="team-h"><span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT TEAM</span> One stack, from sensors to AI</h2>
       </div>
       <div class="grid" data-sc-parallax="1">
         <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="263" height="334" src="img/giorgio-ubbriaco.webp" alt="Giorgio Ubbriaco" loading="lazy" data-source="client" data-subject="portrait"></div>
-          <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts">Embedded Software Engineer</p>
+          <div class="tile__head"><h3>Giorgio Ubbriaco</h3></div><p class="tile__facts"><span class="role">Chief Executive Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="361" height="443" src="img/francesco-nicoletti.webp" alt="Francesco Nicoletti" loading="lazy" data-source="client" data-subject="portrait"></div>
-          <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts">Lead Software Engineer</p>
+          <div class="tile__head"><h3>Francesco Nicoletti</h3></div><p class="tile__facts"><span class="role">Chief Commercial Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="560" height="539" src="img/vincenzo-altomare.webp" alt="Vincenzo Altomare" loading="lazy" data-source="client" data-subject="portrait"></div>
-          <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts">AI &amp; ML Engineer</p>
+          <div class="tile__head"><h3>Vincenzo Altomare</h3></div><p class="tile__facts"><span class="role">Chief Innovation Officer</span></p>
         </article>
         <article class="tile tile--portrait span-3">
           <div class="tile__media"><img width="260" height="347" src="img/vittorio-folino.webp" alt="Vittorio Folino" loading="lazy" data-source="client" data-subject="portrait"></div>
-          <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts">Embedded Hardware Engineer</p>
+          <div class="tile__head"><h3>Vittorio Folino</h3></div><p class="tile__facts"><span class="role">Chief Technology Officer</span></p>
         </article>
       </div>
     </div>
@@ -1075,7 +1133,7 @@
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <p class="footer__lede">Smart IoT Monitoring Solution for Pollution &amp; Leak Detection</p>
+          <p class="footer__lede">The Water Intelligence Era Starts Here</p>
         </div>
         <div class="span-2 footer__col"><h3>Modules</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Demo</a></li></ul></div>
@@ -1102,31 +1160,31 @@
     ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team', 'Demo']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
-    ['#hero-h', 0, 'html', 'Monitoraggio IoT intelligente per le reti idriche'],
-    ['.hero__lead', 0, 'html', 'Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7. L’AI segnala perdite, furti e contaminazioni sulla mappa prima che diventino un costo.'],
+    ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della Water Intelligence inizia qui'],
+    ['.hero__lead', 0, 'html', '<strong>Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite.</strong> <span class="hero__more">Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7; l’AI segnala perdite, furti e contaminazioni sulla mappa.</span>'],
     ['.hero-scene', 0, 'aria-label', 'Una valle verde con l’acqua limpida; dietro, inclinati sulle diagonali, il sensore Water Connect a destra e la dashboard Olympus a sinistra'],
-    ['#problema-h', 0, 'html', 'Dalla fonte al rubinetto qualcosa si rompe. <span class="muted">E quasi sempre nessuno se ne accorge in tempo.</span>'],
+    ['#problema-h', 0, 'html', '<span class="hl">Dalla fonte al rubinetto, il sistema è</span> <strong>rotto</strong>'],
     ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
-    ['.facts .rows__value', 'all', 'html', ['2 mld', '14 mld $', '40%']],
-    ['.facts .rows__name', 'all', 'html', ['persone bevono acqua contaminata', 'persi ogni anno a causa delle perdite', 'dell’acqua è persa a causa dei furti']],
+    ['.facts .rows__value', 'all', 'html', ['2,1&nbsp;mld', '14&nbsp;mld&nbsp;$', '40%']],
+    ['.facts .rows__name', 'all', 'html', ['persone senza acqua sicura <a class="rows__src" href="https://www.who.int/" rel="noopener">who.int</a>', 'persi ogni anno per le perdite <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a>', 'delle perdite è dovuto ai furti <a class="rows__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a>']],
     ['#problema .frame img', 'all', 'alt', ['Un tubo arrugginito da cui esce acqua', 'Due tubi che scaricano acqua torbida in un canale', 'Schiuma inquinata sulla superficie del mare']],
-    ['#moduli-h', 0, 'html', 'Tre moduli per tre rischi della rete'],
-    ['#moduli .card h3', 'all', 'html', ['Rileva la contaminazione', 'Trova perdite e furti', 'Dimostra che l’acqua è sicura']],
+    ['#moduli-h', 0, 'html', 'Dai punti ciechi al <strong>pieno controllo</strong>'],
+    ['#moduli .card h3', 'all', 'html', ['Protezione dalla contaminazione', 'Prevenzione di perdite e furti', 'Conformità dell’acqua potabile']],
     ['#moduli .card > p:not(.t-label)', 'all', 'html', [
-      'Protegge dalla contaminazione: misura di continuo la qualità dell’acqua e ti avvisa nel momento in cui entra un inquinante.',
-      'Previene perdite e furti d’acqua: individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.',
-      'Garantisce la conformità dell’acqua potabile: conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
-    ['#dashboard-h', 0, 'html', 'La dashboard di Water Connect'],
+      'Misura di continuo la qualità dell’acqua e ti avvisa nel momento in cui entra un inquinante.',
+      'Individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.',
+      'Conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
+    ['#dashboard-h', 0, 'html', 'Dashboard di monitoraggio'],
     ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
     ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard Olympus: le viste a sinistra, gli indicatori in alto, la mappa della rete con i sensori al centro, gli allarmi in tempo reale e la previsione di Athena a destra', 'Dettaglio della mappa: i sensori lungo la valle del fiume, raggruppati per paese, ciascuno con il suo stato']],
     ['#dashboard .rows .rows__name', 'all', 'html', [
-      'Riduzione dei costi<p>Costi operativi più bassi fermando le perdite in anticipo.</p>',
-      'Mitigazione del rischio<p>Garantisci la potabilità ed evita sanzioni ambientali.</p>',
-      'Tracciamento<p>Individua i problemi sulla mappa in tempo reale.</p>',
-      'Scalabilità<p>Espandi la rete senza costi aggiuntivi.</p>']],
-    ['#athena-h', 0, 'html', 'Il motore AI dietro Olympus'],
+      'Riduzione dei costi<p>Taglia i costi e l’acqua non fatturata (NRW)</p>',
+      'Mitigazione del rischio<p>Acqua sicura, zero sanzioni</p>',
+      'Tracciamento in tempo reale<p>Dati live dai sensori</p>',
+      'Scalabilità<p>Nessun limite alla crescita</p>']],
+    ['#athena-h', 0, 'html', 'Motore AI'],
     ['#athena .section-head p:not(.product-name)', 0, 'html', 'Athena legge i dati di ogni sensore appena arrivano, così i problemi della rete emergono prima di diventare un costo.'],
-    ['#athena .rows__name', 'all', 'html', ['Rilevamento anomalie<p>Individua perdite e inquinamento appena iniziano.</p>', 'Analisi dei dati<p>Trasforma le letture in decisioni per le squadre.</p>', 'Previsione dei guasti<p>Segnala le condotte a rischio prima che cedano.</p>']],
+    ['#athena .rows__name', 'all', 'html', ['Rilevamento anomalie<p>Individua perdite e inquinamento</p>', 'Analisi dei dati<p>Trasforma i dati in decisioni</p>', 'Previsione dei guasti<p>Agisce prima che le condotte cedano</p>']],
     ['#athena .app-shot', 0, 'aria-label', 'Athena nella dashboard Olympus: le anomalie degli ultimi 30 giorni, i punteggi di salute della rete e le sue previsioni'],
     ['#story-h', 0, 'html', 'Acqua migliore, un territorio più sano'],
     ['.story__tag', 0, 'html', 'Oggi'],
@@ -1142,23 +1200,24 @@
     ['.fonte__line', 'all', 'html', ['Dalla fonte', 'al rubinetto']],
     ['.fonte__row p', 0, 'html', 'Water Connect porta il monitoraggio continuo dove oggi ci sono solo letture periodiche: fiumi e falde, condotte, campi irrigati, abitazioni.'],
     ['.fonte__row .link', 0, 'html', 'Guarda la roadmap'],
-    ['#percorso-h', 0, 'html', 'Quattro fasi verso il mercato'],
+    ['#percorso-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Quattro fasi verso il mercato'],
     ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
-    ['.steps p', 'all', 'html', ['Calibrazione dei sensori ed energy harvesting.', 'Clustering della flotta e gestione dei dati.', 'Rilevamento delle anomalie e manutenzione predittiva.', 'Certificazioni e preparazione al mercato.']],
+    ['.steps p', 'all', 'html', ['Calibrazione, Energy Harvesting', 'Clustering della flotta, Gestione dei dati', 'Rilevamento anomalie, Manutenzione predittiva', 'Certificazioni, Preparazione al mercato']],
     ['.device-stage .dev3d', 0, 'aria-label', 'Il sensore Water Connect in 3D: trascinalo o usa le frecce per girarlo'],
     ['#moduli .dev3d', 'all', 'aria-label', ['Il sensore Poseidon in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Echo in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Hygea in 3D: trascinalo o usa le frecce per girarlo']],
-    ['#mercato-h', 0, 'html', 'Un mercato che cresce del 12,5% l’anno'],
-    ['#mercato .section-head p', 0, 'html', 'Il monitoraggio idrico intelligente passa da 19 a 61,7 miliardi di dollari tra il 2024 e il 2034. La maggior parte dei gestori usa ancora sistemi obsoleti e letture periodiche.'],
-    ['.market-stat', 0, 'html', '61,7 mld $ entro il 2034'],
-    ['.market-stat + p', 0, 'html', 'Water Connect lavora in tempo reale, con AI e automazione.'],
+    ['#mercato-h', 0, 'html', '<span class="kicker">Dove ci collochiamo nel mercato</span> Un’opportunità enorme'],
+    ['#mercato .section-head p', 0, 'html', '<span class="hl">Un mercato in rapida</span> <strong>espansione</strong>: il monitoraggio idrico intelligente passa da 19 mld $ nel 2024 a 61,7 mld $ nel 2034.'],
+    ['.market-stat', 'all', 'html', ['61,7&nbsp;mld&nbsp;$', '12,5%']],
+    ['.market-stat + span', 'all', 'html', ['dimensione del mercato entro il 2034', 'CAGR 2024–2034']],
+    ['.market-legacy', 0, 'html', 'Dove il legacy si ferma <strong>noi iniziamo</strong>: le letture periodiche lasciano il posto a tempo reale, AI e automazione.'],
     ['.footnote', 0, 'html', 'Fonte: <a href="https://market.us/" rel="noopener">market.us</a> (2024)'],
     ['.chart', 0, 'aria-label', 'Dimensione del mercato in miliardi di dollari, dal 2024 al 2034: 19; 21,4; 24,1; 27,1; 30,5; 34,3; 38,5; 43,4; 48,8; 54,9; 61,7'],
-    ['.chart', 0, 'data-unit', 'Miliardi di USD'],
-    ['#team-h', 0, 'html', 'Il team di Water Connect. <span class="muted">Quattro ingegneri, dal sensore al modello.</span>'],
+    ['.chart', 0, 'data-unit', 'Dimensione del mercato (miliardi di USD)'],
+    ['#team-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT TEAM</span> Un solo stack, dai sensori all’AI'],
     ['#close-h', 0, 'html', 'Ecco come raggiungerci'],
     ['#contact .btn__label', 0, 'html', 'Contattaci'],
     ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
-    ['.footer__lede', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
+    ['.footer__lede', 0, 'html', 'L’era della Water Intelligence inizia qui'],
     ['.footer__col h3', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
     ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Demo', 'Crescita', 'Le persone']]
   ];
@@ -1564,7 +1623,7 @@ addEventListener('DOMContentLoaded', function () {
       btn.setAttribute('aria-pressed', String(light));
       var it = root.lang === 'it';
       btn.setAttribute('aria-label', light ? (it ? 'Passa al tema scuro' : 'Switch to dark theme') : (it ? 'Passa al tema chiaro' : 'Switch to light theme'));
-      if (meta) meta.setAttribute('content', light ? '#f4f7f9' : '#0e0637');
+      if (meta) meta.setAttribute('content', light ? '#f8fafc' : '#0e0637');
     }
     btn.addEventListener('click', function () {
       var light = root.getAttribute('data-theme') !== 'light';
