@@ -253,16 +253,8 @@
   .app-shot__screen img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }
   .app-shot--map { margin-top: 0; align-self: start; }
   /* the Athena section (after Olympus, as in the deck): the dashboard's rows beside a 16:10 shot of the playground's Athena view */
-  #athena .app-shot--map .app-shot__screen { aspect-ratio: 16 / 10; }
-  #athena .grid { align-items: center; }
   .app-shot--map .app-shot__screen { aspect-ratio: 1 / 1; }
-  :is(#dashboard, #athena) .rows { align-self: start; }
-  :is(#dashboard, #athena) .rows > li { padding-block: var(--s-6); }
-  :is(#dashboard, #athena) .rows .rows__name { font-size: var(--t-card); }
-  :is(#dashboard, #athena) .rows p { font-size: 16px; font-weight: 400; }
   .app-shot--map .app-shot__screen img { position: absolute; inset: 0; object-position: 50% 50%; }
-  :is(#dashboard, #athena) .rows > li { border-bottom-color: var(--glass-line); }
-  :is(#dashboard, #athena) .rows p { margin: var(--s-1) 0 0; color: var(--p-muted); }
 
   /* path: four stages beside the device */
   .steps { list-style: none; margin: var(--s-7) 0 0; padding: 0; display: grid; }
@@ -295,7 +287,6 @@
     #moduli .panel { --p-h: 160px; }
     .app-shot--map .app-shot__screen { aspect-ratio: 4 / 3; }
     .app-shot__screen { aspect-ratio: 1600 / 600; }
-    #dashboard .rows > li { padding-block: var(--s-4); }
   }
   /* the three modules stay one row from 1024: three cards, never two and one alone */
   @media (min-width: 1024px) and (max-width: 1279px) { #moduli .grid > .card { grid-column: auto / span 4; } }
@@ -308,9 +299,6 @@
   }
   @media (max-width: 639px) {
     .app-shot--map { display: none; }
-    #dashboard > .wrap > :last-child { margin-block: 0; }
-    #dashboard { --hm: 1; }
-    #dashboard .rows > li { padding-block: var(--s-3); }
     .pics .pic-tall { display: none; }
     .steps > li { padding-block: var(--s-6); grid-template-columns: 44px minmax(0, 1fr); }
     .steps .step-num { width: 40px; height: 40px; }
@@ -322,7 +310,7 @@
     #moduli .panel { --p-h: 200px; }
     #moduli { --hm: 2; }
   }
-  @media (min-width: 640px) and (max-width: 1023px) { #problema, #moduli, #team, #dashboard { --h: 2 } }
+  @media (min-width: 640px) and (max-width: 1023px) { #problema, #moduli, #team { --h: 2 } }
 
   /* the entrance (the client's ask, after pindaco.it): grid, the logo drawn, filled, the name, the flight to the bar */
   .intro { display: none; }
@@ -352,30 +340,6 @@
   html .intro.is-gone { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { html.intro-on .intro { display: none; } html.intro-on { overflow: auto; } html.intro-on .nav__logo { opacity: 1; } }
 
-  /* "From source to tap" in glass letters: a translucent fill from the WATER cyan to the CONNECT white,
-     a sheen across the top half and a cyan glow; no outline (the client asked for the white edge to go) */
-  #fonte .fonte__type {
-    margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(64px, min(15vw, 27vh), 232px); line-height: .98; letter-spacing: -0.035em;
-    width: 100%; max-width: none; color: transparent;
-  }
-  /* each line is its own glass layer (fill and glow painted once), so the wave below only moves layers on the GPU:
-     no filter is recomputed while scrolling, and the letters stay crisp */
-  #fonte .fonte__line {
-    display: block; will-change: transform; transform-origin: 50% 60%;
-    background-image: linear-gradient(180deg, rgb(255 255 255 / .38), rgb(255 255 255 / 0) 52%), linear-gradient(100deg, rgb(36 170 204 / .92), rgb(244 247 249 / .88));
-    -webkit-background-clip: text; background-clip: text;
-    filter: drop-shadow(0 18px 40px rgb(36 170 204 / .35));
-    transform: translate3d(calc(var(--sway, 0) * var(--dir, 1) * 1.6%), 0, 0) skewX(calc(var(--sway, 0) * var(--dir, 1) * -4deg));
-  }
-  /* room under the last line, so the glass fill reaches the tail of the p (a clipped background stops at the box) */
-  #fonte .fonte__line:last-child { --dir: -1; padding-bottom: .2em; margin-bottom: -.2em; }
-  .fonte__row { display: grid; gap: var(--s-4); margin-top: var(--s-7); max-width: 56ch; }
-  .fonte__row p { font-size: var(--t-lead); line-height: 1.5; margin: 0; }
-  @media (min-width: 1024px) { .fonte__row { grid-template-columns: 1fr auto; align-items: end; gap: var(--s-8); max-width: none; } .fonte__row p { max-width: 56ch; } }
-  /* narrower screens: the words grow and take three or four lines, so the statement fills its screen */
-  @media (min-width: 640px) and (max-width: 1023px) { #fonte .fonte__type { font-size: 19vw; } .fonte__row p { font-size: 22px; } }
-  @media (max-width: 639px) { #fonte .fonte__type { font-size: 22vw; } .fonte__row p { font-size: 20px; } }
-
   /* scroll (scroll-craft engine, structural rules only: the site keeps its own theme) */
   .sc-act--pinned { position: relative; }
   [data-sc-stage] { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
@@ -394,20 +358,6 @@
   /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
      stage lights as it comes into view */
   @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
-  /* the sensor that travels from the statement down into the roadmap */
-  .fonte__dock { position: absolute; right: 0; top: 46%; width: clamp(140px, 13vw, 200px); aspect-ratio: 494 / 669; pointer-events: none; }
-  /* on desktop the sensor parks in the empty space right of "to tap": below "source" and above "See the roadmap" */
-  @media (min-width: 1024px) {
-    /* measured from the lettering, not the box: line one ends ~1.14 font-sizes down, the link starts ~2.35 down */
-    .fonte__dock { top: calc(min(15vw, 27vh, 232px) * 1.2); width: min(160px, 10.5vw, calc(min(15vw, 27vh, 232px) * .72)); }
-  }
-  #fonte .wrap { position: relative; }
-  .rider { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 40px rgb(36 170 204 / .25)); opacity: 0; transition: opacity .3s ease; }
-  html.has-rider #percorso .device-stage .dev3d { opacity: 0; transition: none; }   /* the rider draws it; the canvas stays to take the drag */
-  html.has-rider .rider { opacity: 1; }
-  html:not(.has-rider) canvas.rider { display: none; }   /* the 3D rider is drawn only where it flies (desktop) */
-  /* the dashboard rises from the table to face you; the market bars grow to their values */
-  .app-shot.is-tilt { transform: perspective(1400px) rotateX(calc(var(--tilt, 0) * 20deg)) scale(calc(1 - var(--tilt, 0) * .08)); transform-origin: 50% 100%; will-change: transform; }
 
   /* the orb layer: under the section's content, never catching the pointer */
   main > section, footer.closing { position: relative; }
@@ -540,14 +490,14 @@
   }
   @media (min-width: 1024px) { :root { --t-lead: 23px; --t-card: 23px; --t-h3: 32px; } }
   body { font-size: var(--t-body); }
-  .section-head p, .fonte__row p { font-size: var(--t-lead); }
-  #dashboard .rows p, #team .tile__facts { font-size: var(--t-body); }
+  .section-head p { font-size: var(--t-lead); }
+  #team .tile__facts { font-size: var(--t-body); }
   .footnote { font-size: 14px; }
   .chart__unit, .chart__grid span { font-size: 14px; }
   .nav__link { font-size: 16px; }
-  @media (min-width: 640px) and (max-width: 1023px) { .fonte__row p { font-size: 24px; } }
+  /* six words in the bar (AI Engine added): on a small laptop they sit closer, so Demo never runs under Contact us */
+  @media (min-width: 1024px) and (max-width: 1279px) { header.nav .nav__bar { gap: var(--s-4); } header.nav .nav__link { font-size: 14px; padding: 0 7px; } header.nav .nav__link::before { left: 7px; right: 7px; } }
   @media (max-width: 639px) {
-    .fonte__row p { font-size: 21px; }
     .hero--product h1 { font-size: 37px; }
     #team .tile__head h3 { font-size: 18px; }
     #team .tile__facts { font-size: 16px; }
@@ -557,17 +507,13 @@
 
   /* the section texts on the page's centre line: headings and their lines centred, two-column rows centred on
      each other, every one-screen section's content centred in its screen */
-  #moduli .section-head, #team .section-head, #dashboard .section-head { margin-inline: auto; text-align: center; justify-items: center; }
-  #dashboard .section-head { max-width: 860px; }
+  #moduli .section-head, #team .section-head { margin-inline: auto; text-align: center; justify-items: center; }
   /* the head sits close to the dashboard shot: 32px instead of 96 */
-  #dashboard .group > .section-head { margin-bottom: 0; }
-  #dashboard .group > .app-shot { margin-top: var(--s-6); }
   #moduli > .wrap, #team > .wrap { justify-content: center; }
   #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid { align-content: center; }
   .percorso__stage > .wrap.grid { height: 100%; }
   @media (min-width: 1024px) {
-    #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid, #dashboard .group + .grid { align-items: center; }
-    #dashboard .group + .grid > * { align-self: center; }
+    #problema > .wrap.grid, #mercato > .wrap.grid, .percorso__stage > .wrap.grid { align-items: center; }
     .chart { align-self: center; height: auto; }
     #moduli .panel { --p-h: 260px; }
   }
@@ -575,10 +521,9 @@
 
   /* once the columns stack (under 1024) the words stand alone on the screen: they centre on it */
   @media (max-width: 1023px) {
-    .hero__head, .hero__head > div, #problema .section-head, #percorso .section-head, #mercato .span-5, .fonte__row, #contact .closing__links .stack-4 { text-align: center; justify-items: center; }
-    .hero__head .hero__lead, #problema .section-head p, #mercato .section-head p, .fonte__row p, .footer__lede { margin-inline: auto; }
+    .hero__head, .hero__head > div, #problema .section-head, #percorso .section-head, #mercato .span-5, #contact .closing__links .stack-4 { text-align: center; justify-items: center; }
+    .hero__head .hero__lead, #problema .section-head p, #mercato .section-head p, .footer__lede { margin-inline: auto; }
     #problema .section-head, #percorso .section-head, #mercato .section-head { margin-inline: auto; }
-    .fonte__row { margin-inline: auto; } #fonte .fonte__type { text-align: center; }
   }
 
   /* the image cards per width: on a tablet the module cards lie on their side (words left, photograph right),
@@ -594,9 +539,6 @@
   @media (min-width: 768px) and (max-width: 1023px) {
     #team .grid > .tile.span-3 { grid-column: auto / span 3; }
     #team { --h: 1; }
-    #dashboard .group + .grid > .rows { grid-column: 1 / span 6; }
-    #dashboard .group + .grid > .app-shot--map { grid-column: 7 / -1; align-self: center; }
-    #dashboard .group + .grid > * { align-self: center; }
   }
 
   /* the footer's lockup: the drop and WATER CONNECT in the bar's colours, set as wide as the page's lines
@@ -615,8 +557,6 @@
   /* the dashboard's two screens hold their content on a desktop: the screenshot is as wide as the lines only while the
      heading and it fit one screen (the width that leaves it ~450px tall at 900px high), and the map close-up is 4:3 */
   @media (min-width: 1024px) {
-    #dashboard .group > .app-shot { width: min(100%, calc((100vh - 490px) * 2.35)); width: min(100%, calc((100svh - 490px) * 2.35)); margin-inline: auto; }
-    #dashboard .app-shot--map .app-shot__screen { aspect-ratio: 4 / 3; }
   }
   /* the lockup is as wide as the page's lines, capped at 13vh, which only bites on short screens (at 1440x900 the width rules) */
   .close__lockup { --lk: min(calc(min(100vw - 2 * var(--gut), 1280px) / 11), 13vh); display: flex; align-items: center; gap: calc(var(--lk) * .625); margin-top: auto; text-decoration: none; justify-content: center; align-self: center; }
@@ -670,6 +610,8 @@
     header.nav.is-open .nav__item:nth-child(2) { animation-delay: .13s; }
     header.nav.is-open .nav__item:nth-child(3) { animation-delay: .18s; }
     header.nav.is-open .nav__item:nth-child(4) { animation-delay: .23s; }
+    header.nav.is-open .nav__item:nth-child(5) { animation-delay: .28s; }
+    header.nav.is-open .nav__item:nth-child(6) { animation-delay: .33s; }
     header.nav.is-open .nav__actions > .btn--primary { animation: wc-foot-in .42s .2s cubic-bezier(.2, .8, .2, 1) both; }
     header.nav.is-closing .nav__links { animation: wc-sheet-out .22s cubic-bezier(.5, 0, .75, 0) both; }
     header.nav.is-closing .nav__item { animation: none; }
@@ -731,11 +673,54 @@
   /* the market chart on the light theme: a white glass box, the bars in the brand cyan, the words in the navy */
   html[data-theme="light"] .chart { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(232 242 247 / .85)); box-shadow: 0 24px 60px -28px rgb(14 6 55 / .25); --p-accent-ink: #0e0637; }
   html[data-theme="light"] .chart__bar { background: linear-gradient(180deg, #24aacc, #1588b2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 18px 30px -18px rgb(21 136 178 / .55); }
-  html[data-theme="light"] #fonte .fonte__line {
-    background-image: linear-gradient(180deg, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 52%), linear-gradient(100deg, rgb(36 170 204 / .95), rgb(14 6 55 / .9));
-    filter: drop-shadow(0 18px 40px rgb(36 170 204 / .25));
-  }
 
+  /* the live demos (#dashboard, #athena): pinned like the roadmap; the words and the steps beside the dashboard's frame.
+     The frame holds the playground laid out at 1360x860, scaled to the box by the script (transform only) */
+  .demo.section { padding: 0; }
+  .demo__stage { padding: var(--padt) 0 calc(var(--padb) + var(--bar)); }
+  .demo__grid { height: 100%; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .demo__text { display: grid; gap: var(--s-5); align-content: center; }
+  .demo__text .section-head { margin: 0; }
+  .demo__text .section-head .product-name--lead { margin: 0 0 var(--s-2); }
+  .demo .rows > li { padding-block: var(--s-4); border-bottom-color: var(--glass-line); transition: opacity .45s ease; }
+  .demo .rows > li:not(.is-on) { opacity: .45; }
+  .demo .rows .rows__name { font-size: var(--t-card); }
+  .demo .rows p { margin: var(--s-1) 0 0; font-size: var(--t-body); font-weight: 400; color: var(--p-muted); }
+  /* only the step in view shows its line: the list stays short beside the dashboard */
+  .demo .rows p { max-height: 3.2em; overflow: hidden; transition: max-height .45s cubic-bezier(.2, .7, .2, 1), opacity .45s ease, margin .45s ease; }
+  .demo .rows > li:not(.is-on) p { max-height: 0; opacity: 0; margin-top: 0; }
+  /* the step in view has a cyan mark at its start, as the roadmap's dots light */
+  .demo .rows > li { position: relative; padding-left: var(--s-5); }
+  .demo .rows > li::before { content: ""; position: absolute; left: 0; top: var(--s-4); bottom: var(--s-4); width: 3px; border-radius: 2px; background: #24aacc; opacity: 0; transform: scaleY(.4); transition: opacity .45s ease, transform .45s cubic-bezier(.2, .7, .2, 1); }
+  .demo .rows > li.is-on::before { opacity: 1; transform: none; box-shadow: 0 0 14px rgb(36 170 204 / .7); }
+  .demo__open { justify-self: start; }
+  .demo__frame { margin: 0; padding: 10px; }
+  .demo__screen { position: relative; overflow: hidden; aspect-ratio: 1360 / 860; border-radius: calc(var(--r-lg) - 6px); background: #0e0637; }
+  .demo__screen iframe { position: absolute; left: 0; top: 0; width: 1360px; height: 860px; border: 0; transform-origin: 0 0; color-scheme: dark; }
+  @media (min-width: 1024px) and (max-height: 820px) {
+    /* a short desktop window: only the step in view shows its line */
+    .demo .rows > li:not(.is-on) p { display: none; }
+    .demo__text .section-head p:not(.product-name) { display: none; }
+  }
+  /* below 1024px: the heading, the dashboard, then only the step in view; the frame is a picture there (the scroll and
+     the swipes pass through it) and the link opens the dashboard whole */
+  @media (max-width: 1023px) {
+    .demo__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; gap: var(--s-4); }
+    .demo__text { display: contents; }
+    .demo__text .section-head { grid-row: 1; text-align: center; justify-items: center; margin-inline: auto; }
+    .demo__view { grid-row: 2; width: min(100%, 720px); margin-inline: auto; }
+    .demo__steps { grid-row: 3; display: grid; grid-template-areas: "step"; max-width: 560px; width: 100%; margin: 0 auto; }
+    .demo .rows > li { grid-area: step; border: 0; text-align: center; padding-inline: 0; }
+    .demo .rows > li::before { display: none; }
+    .demo .rows > li:not(.is-on) { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+    .demo__open { grid-row: 4; justify-self: center; }
+    .demo__screen iframe { pointer-events: none; }
+  }
+  @media (max-width: 639px) {
+    .demo__text .section-head p:not(.product-name) { display: none; }
+    .demo__frame { padding: 6px; }
+    .demo__text .section-head .product-name--lead { font-size: 32px; }
+  }
   /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
      one face, Open Sauce One: Regular for headlines and text, Bold for the emphasised words, card titles, names and
      figures. Headlines follow the slides: a lead-in in Regular cyan and the key word in Bold ink ("From source to tap is
@@ -806,7 +791,7 @@
      rhythm brand-band (the cyan now only in the market chart's box), buttons solid, mark arc replaced by the client's logo; palette: the client's own
      colours through start.mjs brand (#0e0637, #f4f7f9, #aab7c4, #24aacc), type plex
      look: glassmorphism on the brand navy, as the client asked
-     moments: a water sway in #fonte, driven by the scroll (transforms only; the client found the filter ripple grainy and heavy) -->
+     moments: the live Olympus dashboard stepped by the scroll (#dashboard, #athena) and the landscape story -->
 
 <!-- the entrance, a 6 s motion graphic: a drop falls into water and sinks while the water level rises to the top
      of the page (we sink with it) and dissolves there; whatever part of the drop is under the water shows as the
@@ -875,8 +860,9 @@
     <a class="skip-link" href="#top">Skip to content</a>
     <a class="nav__logo" href="#top"><img class="logo-mark" src="img/logo-mark.svg" alt="" width="22" height="32"><span class="logo-name" aria-label="Water Connect"><span class="logo-name__w">WATER</span> CONNECT</span></a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#moduli">Modules</a></div>
+      <div class="nav__item"><a class="nav__link" href="#moduli">Devices</a></div>
       <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
+      <div class="nav__item"><a class="nav__link" href="#athena">AI Engine</a></div>
       <div class="nav__item"><a class="nav__link" href="#mercato">Market</a></div>
       <div class="nav__item"><a class="nav__link" href="#team">Team</a></div>
       <div class="nav__item"><a class="nav__link nav__link--demo" href="playground/">Demo</a></div>
@@ -966,48 +952,58 @@
     </div>
   </section>
 
-  <section class="section g2" id="dashboard" data-sc-act="flow" aria-labelledby="dashboard-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <p class="product-name product-name--lead">Olympus</p>
-          <h2 id="dashboard-h">Monitoring Dashboard</h2>
-          <p>Every sensor in the network on one map, with its quality, pressure and flow. When a reading leaves its range, the alert arrives with the exact spot.</p>
+  <!-- Olympus and its AI engine, live: the playground (playground/?embed) in a frame, scaled from its 1360x860 desktop
+       layout. Each section pins; scrolling steps through its points, and each step drives the dashboard to the view the
+       point is about, lighting that panel (window.wcDemo inside the frame). On a desktop the dashboard can be used in
+       place; below 1024px it is a picture that follows the steps, and the link opens it whole -->
+  <section class="section demo" id="dashboard" data-sc-act="pin" data-sc-span="3" data-snap="0,.333,.667,1" aria-labelledby="dashboard-h">
+    <div class="demo__stage" data-sc-stage>
+      <div class="wrap demo__grid">
+        <div class="demo__text">
+          <div class="section-head">
+            <p class="product-name product-name--lead">Olympus</p>
+            <h2 id="dashboard-h">Monitoring Dashboard</h2>
+            <p>Every sensor in the network on one map, with its quality, pressure and flow.</p>
+          </div>
+          <ol class="rows demo__steps">
+            <li class="is-on" data-demo="cost"><span class="rows__name">Cost Reduction<p>Cuts costs and NRW</p></span></li>
+            <li data-demo="risk"><span class="rows__name">Risk Mitigation<p>Safe water, zero fines</p></span></li>
+            <li data-demo="track"><span class="rows__name">Real-Time Tracking<p>Live data from sensors</p></span></li>
+            <li data-demo="scale"><span class="rows__name">Scalability<p>No limits on growth</p></span></li>
+          </ol>
+          <a class="link demo__open" href="playground/">Open the full demo</a>
         </div>
-        <div class="app-shot" role="img" aria-label="The Olympus dashboard: the views on the left, key figures across the top, the network map with its sensors in the middle, live alerts and Athena's prediction on the right">
-          <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="app-shot__screen"><img width="1600" height="753" src="img/dashboard.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w, img/dashboard-3200.webp 3200w" sizes="(max-width: 1360px) 100vw, 1280px" alt="" loading="lazy" data-source="playground" data-subject="Olympus dashboard"></div>
-        </div>
-      </div>
-      <div class="grid">
-        <ul class="rows span-5">
-          <li><span class="rows__name">Cost Reduction<p>Cuts costs and NRW</p></span></li>
-          <li><span class="rows__name">Risk Mitigation<p>Safe water, zero fines</p></span></li>
-          <li><span class="rows__name">Real-Time Tracking<p>Live data from sensors</p></span></li>
-          <li><span class="rows__name">Scalability<p>No limits on growth</p></span></li>
-        </ul>
-        <div class="app-shot app-shot--map span-6 start-7" data-sc-parallax="0.9" role="img" aria-label="Close-up of the map: the sensors along the river valley, grouped by town, each with its status">
-          <div class="app-shot__screen"><img width="1386" height="1040" src="img/dashboard-map.webp" srcset="img/dashboard-map-640.webp 640w, img/dashboard-map.webp 1386w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="sensor map"></div>
+        <div class="demo__view">
+          <div class="app-shot demo__frame">
+            <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="demo__screen"><iframe src="playground/?embed#overview" title="The Olympus dashboard, live, with illustrative data" loading="lazy"></iframe></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="athena" data-sc-act="flow" aria-labelledby="athena-h">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="product-name product-name--lead">Athena</p>
-        <h2 id="athena-h">AI Engine</h2>
-        <p>Athena reads every sensor's data as it arrives, so the network's problems surface before they turn into a cost.</p>
-      </div>
-      <div class="grid">
-        <ul class="rows span-5">
-          <li><span class="rows__name">Anomaly Detection<p>Spots leaks and pollution</p></span></li>
-          <li><span class="rows__name">Data Insights<p>Turn data into decisions</p></span></li>
-          <li><span class="rows__name">Failure Prediction<p>Acts before pipes break</p></span></li>
-        </ul>
-        <div class="app-shot app-shot--map span-6 start-7" role="img" aria-label="Athena in the Olympus dashboard: anomalies over the last 30 days, the network's health scores and its forecasts">
-          <div class="app-shot__screen"><img width="1440" height="900" src="img/athena.webp" srcset="img/athena-640.webp 640w, img/athena.webp 1440w" sizes="(max-width: 1023px) 100vw, 640px" alt="" loading="lazy" data-source="playground" data-subject="Athena view"></div>
+  <section class="section demo" id="athena" data-sc-act="pin" data-sc-span="2.4" data-snap="0,.5,1" aria-labelledby="athena-h">
+    <div class="demo__stage" data-sc-stage>
+      <div class="wrap demo__grid">
+        <div class="demo__text">
+          <div class="section-head">
+            <p class="product-name product-name--lead">Athena</p>
+            <h2 id="athena-h">AI Engine</h2>
+            <p>Athena reads every sensor's data as it arrives, so the network's problems surface before they turn into a cost.</p>
+          </div>
+          <ol class="rows demo__steps">
+            <li class="is-on" data-demo="anomaly"><span class="rows__name">Anomaly Detection<p>Spots leaks and pollution</p></span></li>
+            <li data-demo="insight"><span class="rows__name">Data Insights<p>Turn data into decisions</p></span></li>
+            <li data-demo="predict"><span class="rows__name">Failure Prediction<p>Acts before pipes break</p></span></li>
+          </ol>
+          <a class="link demo__open" href="playground/#athena">Open the full demo</a>
+        </div>
+        <div class="demo__view">
+          <div class="app-shot demo__frame">
+            <div class="app-shot__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="demo__screen"><iframe src="playground/?embed#athena" title="Athena in the Olympus dashboard, live, with illustrative data" loading="lazy"></iframe></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1043,14 +1039,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section statement" id="fonte" data-sc-act="flow" aria-labelledby="fonte-h">
-    <div class="wrap">
-      <span class="fonte__dock" aria-hidden="true"></span>
-      <h2 class="fonte__type mo-lt__type" id="fonte-h" data-sc-parallax="-0.7"><span class="fonte__line">From source</span><span class="fonte__line">to tap</span></h2>
-      <div class="fonte__row"><p>Water Connect brings continuous monitoring to places that get periodic readings today: rivers and aquifers, pipelines, irrigated fields, homes.</p><a class="link" href="#percorso">See the roadmap</a></div>
     </div>
   </section>
 
@@ -1135,8 +1123,8 @@
         <div class="span-4 stack-4">
           <p class="footer__lede">The Water Intelligence Era Starts Here</p>
         </div>
-        <div class="span-2 footer__col"><h3>Modules</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">The map</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Demo</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Devices</h3><ul><li><a href="#moduli">Poseidon, Echo, Hygea</a></li><li><a href="#problema">The problem</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Dashboard</h3><ul><li><a href="#dashboard">Olympus</a></li><li><a href="#athena">AI Engine</a></li><li><a href="#percorso">Roadmap</a></li><li><a href="playground/">Demo</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Market</h3><ul><li><a href="#mercato">Growth</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Team</h3><ul><li><a href="#team">The people</a></li></ul></div>
       </div>
@@ -1157,7 +1145,7 @@
     ['meta[name=description]', 0, 'content', 'Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.'],
     ['.skip-link', 0, 'html', 'Vai al contenuto'],
     ['.nav__links', 0, 'aria-label', 'Principale'],
-    ['.nav__links .nav__link', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team', 'Demo']],
+    ['.nav__links .nav__link', 'all', 'html', ['Dispositivi', 'Dashboard', 'Motore AI', 'Mercato', 'Team', 'Demo']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della Water Intelligence inizia qui'],
@@ -1175,8 +1163,9 @@
       'Individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.',
       'Conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
     ['#dashboard-h', 0, 'html', 'Dashboard di monitoraggio'],
-    ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
-    ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard Olympus: le viste a sinistra, gli indicatori in alto, la mappa della rete con i sensori al centro, gli allarmi in tempo reale e la previsione di Athena a destra', 'Dettaglio della mappa: i sensori lungo la valle del fiume, raggruppati per paese, ciascuno con il suo stato']],
+    ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata.'],
+    ['.demo iframe', 'all', 'title', ['La dashboard Olympus, dal vivo, con dati illustrativi', 'Athena nella dashboard Olympus, dal vivo, con dati illustrativi']],
+    ['.demo__open', 'all', 'html', ['Apri la demo completa', 'Apri la demo completa']],
     ['#dashboard .rows .rows__name', 'all', 'html', [
       'Riduzione dei costi<p>Taglia i costi e l’acqua non fatturata (NRW)</p>',
       'Mitigazione del rischio<p>Acqua sicura, zero sanzioni</p>',
@@ -1185,7 +1174,6 @@
     ['#athena-h', 0, 'html', 'Motore AI'],
     ['#athena .section-head p:not(.product-name)', 0, 'html', 'Athena legge i dati di ogni sensore appena arrivano, così i problemi della rete emergono prima di diventare un costo.'],
     ['#athena .rows__name', 'all', 'html', ['Rilevamento anomalie<p>Individua perdite e inquinamento</p>', 'Analisi dei dati<p>Trasforma i dati in decisioni</p>', 'Previsione dei guasti<p>Agisce prima che le condotte cedano</p>']],
-    ['#athena .app-shot', 0, 'aria-label', 'Athena nella dashboard Olympus: le anomalie degli ultimi 30 giorni, i punteggi di salute della rete e le sue previsioni'],
     ['#story-h', 0, 'html', 'Acqua migliore, un territorio più sano'],
     ['.story__tag', 0, 'html', 'Oggi'],
     ['.story__steps h3', 'all', 'html', ['Un’acqua difficile da tenere sotto controllo', 'Acqua più limpida', 'Qualità documentata', 'Meno acqua dispersa', 'Problemi visti in anticipo', 'Tutta la rete sotto controllo']],
@@ -1197,9 +1185,6 @@
       'Il motore AI individua le anomalie e prevede i guasti, così si può intervenire prima che una condotta ceda.',
       'Un’unica mappa per ogni sensore, per prendersi cura dell’acqua nel tempo.']],
     ['.story__scene', 0, 'aria-label', 'Un plastico di una valle che diventa più verde, con l’acqua più limpida, gli alberi, il sole che sorge e i fiori, a ogni soluzione'],
-    ['.fonte__line', 'all', 'html', ['Dalla fonte', 'al rubinetto']],
-    ['.fonte__row p', 0, 'html', 'Water Connect porta il monitoraggio continuo dove oggi ci sono solo letture periodiche: fiumi e falde, condotte, campi irrigati, abitazioni.'],
-    ['.fonte__row .link', 0, 'html', 'Guarda la roadmap'],
     ['#percorso-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Quattro fasi verso il mercato'],
     ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
     ['.steps p', 'all', 'html', ['Calibrazione, Energy Harvesting', 'Clustering della flotta, Gestione dei dati', 'Rilevamento anomalie, Manutenzione predittiva', 'Certificazioni, Preparazione al mercato']],
@@ -1218,8 +1203,8 @@
     ['#contact .btn__label', 0, 'html', 'Contattaci'],
     ['.close__lockup', 0, 'aria-label', 'Water Connect, torna su'],
     ['.footer__lede', 0, 'html', 'L’era della Water Intelligence inizia qui'],
-    ['.footer__col h3', 'all', 'html', ['Moduli', 'Dashboard', 'Mercato', 'Team']],
-    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'La mappa', 'Roadmap', 'Demo', 'Crescita', 'Le persone']]
+    ['.footer__col h3', 'all', 'html', ['Dispositivi', 'Dashboard', 'Mercato', 'Team']],
+    ['.footer__col a', 'all', 'html', ['Poseidon, Echo, Hygea', 'Il problema', 'Olympus', 'Motore AI', 'Roadmap', 'Demo', 'Crescita', 'Le persone']]
   ];
   var root = document.documentElement, btn = document.querySelector('.lang-toggle'), EN = [];
   function get(el, what) { return what === 'html' ? el.innerHTML : what === 'text' ? el.textContent : el.getAttribute(what); }
@@ -1375,7 +1360,7 @@
 <script defer src="assets/scrollcraft/scrollcraft.js"></script>
 <script>
 /* scroll: mount the engine (parallax, the modules' wipes, the roadmap pin), then the page's own moves: the sensor
-   that travels from the statement into the roadmap and lights its stages, the dashboard tilt, the market bars */
+   that turns through the roadmap and lights its stages, the live demos' steps, the market bars */
 addEventListener('DOMContentLoaded', function () {
   // one scroll loop: the scroll-driven jobs below (the bar at the footer, the "source to tap" sway, the story steps,
   // the chart) run together once per frame, however many scroll events the frame brings
@@ -1509,11 +1494,11 @@ addEventListener('DOMContentLoaded', function () {
        where the wheel's snapping is off for a short screen */
     var tStart = null, tZone = false;
     function touchStep(d, ev) {
-      // only the story and the pinned roadmap snap on touch (client's request): elsewhere the phone scrolls natively.
+      // only the pinned sections (the two live demos, the story, the roadmap) snap on touch (client's request): elsewhere the phone scrolls natively.
       // Under 640px the roadmap isn't pinned (its stages light as they scroll by), so it scrolls natively too
       if (ev.type === 'touchstart') {
         var mid = innerHeight / 2;
-        tZone = ['paesaggio', 'percorso'].some(function (id) { var el = document.getElementById(id), r = el.getBoundingClientRect(); return el.dataset.snap && r.top <= mid && r.bottom >= mid; });
+        tZone = ['dashboard', 'athena', 'paesaggio', 'percorso'].some(function (id) { var el = document.getElementById(id), r = el.getBoundingClientRect(); return el.dataset.snap && r.top <= mid && r.bottom >= mid; });
         lenis.options.syncTouch = tZone; tStart = lenis.actualScroll; return true;
       }
       if (!tZone) return true;
@@ -1641,26 +1626,6 @@ addEventListener('DOMContentLoaded', function () {
     function check() { nav.classList.toggle('is-away', !nav.classList.contains('is-open') && foot.getBoundingClientRect().top < innerHeight * .55); }
     onScroll(check); addEventListener('resize', check); check();
   })();
-  // "From source to tap" sways like water while the page scrolls past it: the two lines slide and lean in opposite
-  // directions with the scroll's speed, easing back to rest when it stops (transforms only, so it costs nothing)
-  (function () {
-    var type = document.getElementById('fonte-h');
-    if (!type || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var want = 0, sway = 0, raf = 0, lastY = scrollY;
-    function tick() {
-      raf = 0; want *= .85; sway += (want - sway) * .12;
-      if (Math.abs(sway) < .005 && Math.abs(want) < .005) { sway = want = 0; type.style.setProperty('--sway', 0); return; }
-      type.style.setProperty('--sway', sway.toFixed(3));
-      raf = requestAnimationFrame(tick);
-    }
-    onScroll(function () {
-      var v = scrollY - lastY; lastY = scrollY;
-      var r = type.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      want = Math.max(-1, Math.min(1, want + v * .012));
-      if (!raf) raf = requestAnimationFrame(tick);
-    });
-  })();
   // the market chart, built from its data: gridlines, one column per year (value + bar), the year row
   document.querySelectorAll('.chart[data-chart]').forEach(function (fig) {
     var rows = JSON.parse(fig.getAttribute('data-chart')), max = +fig.getAttribute('data-max') || Math.max.apply(null, rows.map(function (r) { return r[1]; }));
@@ -1717,8 +1682,7 @@ addEventListener('DOMContentLoaded', function () {
   if (window.ScrollCraft) ScrollCraft.mount(document);
   var html = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sec = document.getElementById('percorso'), steps = [].slice.call(sec.querySelectorAll('.steps > li'));
-  var dock = document.querySelector('.fonte__dock'), land = sec.querySelector('.device-stage .dev3d');
-  var shot = document.querySelector('#dashboard .app-shot'), chart = document.querySelector('.chart');
+  var land = sec.querySelector('.device-stage .dev3d'), chart = document.querySelector('.chart');
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   // the landscape story: one GSAP timeline scrubbed over the pin, paced as five equal acts, each followed by a rest
@@ -1766,8 +1730,34 @@ addEventListener('DOMContentLoaded', function () {
       tl.to({}, { duration: .01 }, TOTAL - .01);   // the timeline runs to the end of the pin, so the last act gets its rest
     });
   })();
+  // the live demos (#dashboard, #athena): the playground in a frame laid out at 1360x860 and scaled to the box; the
+  // pin's progress picks the step in view (the stops sit at 0, 1/(n-1) ... 1, set in data-snap) and the step drives the
+  // dashboard (window.wcDemo inside the frame) to its view, lighting that panel. Off screen, the frame's live data rests
+  (function () {
+    [].slice.call(document.querySelectorAll('.demo')).forEach(function (sec) {
+      var items = [].slice.call(sec.querySelectorAll('.demo__steps > li')), frame = sec.querySelector('iframe'), box = sec.querySelector('.demo__screen');
+      var cur = -1, shown = null, seen = false;
+      function fit() { var k = box.clientWidth / 1360; frame.style.transform = 'scale(' + k.toFixed(4) + ')'; }
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(box); fit();
+      function api() { try { return frame.contentWindow && frame.contentWindow.wcDemo; } catch (e) { return null; } }
+      function drive() { var d = api(), key = items[cur] && items[cur].dataset.demo; if (d && key && key !== shown) { shown = key; d.show(key); } }
+      function mark() {
+        var r = sec.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+        var on = Math.round(p * (items.length - 1));
+        var vis = r.bottom > 0 && r.top < innerHeight;
+        if (vis !== seen) { seen = vis; var d = api(); if (d) d.pause(!vis); }
+        if (on === cur) return; cur = on;
+        items.forEach(function (li, i) { li.classList.toggle('is-on', i === on); });
+        drive();
+      }
+      // the frame says when its dashboard is ready; then it takes the step in view
+      addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.wcDemo === 'ready') { shown = null; drive(); var d = api(); if (d) d.pause(!seen); } });
+      onScroll(mark); addEventListener('resize', mark); mark();
+    });
+    // without smooth scrolling (reduced motion) the wheel the frames pass up still has to scroll the page
+    addEventListener('wheel', function (e) { if (!e.isTrusted && !document.documentElement.classList.contains('lenis')) scrollBy(0, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY); });
+  })();
   if (reduce) { steps.forEach(function (li) { li.classList.add('is-on'); }); return; }
-  shot && shot.classList.add('is-tilt');
   if (chart) {
     chart.classList.add('is-grow');
     // the bars rise the moment the chart's top edge enters the screen, and drop back to zero once it is wholly out of
@@ -1779,12 +1769,6 @@ addEventListener('DOMContentLoaded', function () {
     };
     onScroll(go); go();
   }
-  // the rider is a canvas that js/devices3d.js draws the roadmap's 3D sensor into (window.wcRider)
-  var rider = document.createElement('canvas');
-  rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(rider);
-  window.wcRider = rider; dispatchEvent(new Event('wc-rider'));
-  var riderW = 0, riderT = '';
   var LIT = steps.map(function (li, i) { return .06 + i * .24; });   // pin progress at which each stage lights
   // the 3D sensor's turn through the roadmap (js/devices3d.js adds it to the stage pose): one full revolution, a
   // pose held at each stage's snap stop. S1 three-quarter on the logo, S2 the other side, S3 from behind and above
@@ -1814,25 +1798,9 @@ addEventListener('DOMContentLoaded', function () {
     // snap stops just after each stage lights (pinned layouts only), so S4 is held before the page moves on
     var want = innerWidth < 640 ? '' : LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
     if (sec.dataset.snap !== want) sec.dataset.snap = want;
-    // the sensor: from the statement's dock down onto the roadmap (spinning in as it flies), then it turns in 3D as
-    // the stages pass
-    var on = innerWidth >= 1024 && land.offsetParent !== null;
-    html.classList.toggle('has-rider', on);
-    var e = ease(clamp((vh - s.top) / vh)), tq = turnAt(p);
-    var turn = [tq[0] + (on ? (1 - e) * 2.4 : 0), tq[1]], key = turn[0].toFixed(4) + ',' + turn[1].toFixed(4);
-    if (key !== turnKey) { turnKey = key; land.wcTurn = turn; if (window.wcTurn) window.wcTurn(land); }
-    if (on) {
-      var a = dock.getBoundingClientRect(), b = land.getBoundingClientRect();
-      // the image keeps the landing size and is scaled, so moving it never re-lays out or re-paints its shadow
-      var k = (a.width + (b.width - a.width) * e) / b.width;
-      var x = a.left + (b.left - a.left) * e - (1 - k) * b.width / 2, y = a.top + (b.top - a.top) * e - (1 - k) * b.height / 2;
-      var rot = (1 - e) * -16, drop = 0;
-      if (riderW !== b.width) { riderW = b.width; rider.style.width = b.width + 'px'; rider.style.height = b.height + 'px'; }
-      var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + drop).toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
-      if (tf !== riderT) { riderT = tf; rider.style.transform = tf; }
-    }
-    // the dashboard faces you as it comes up; the bars grow to the real figures
-    if (shot) { var r = shot.getBoundingClientRect(); shot.style.setProperty('--tilt', (1 - ease(clamp((vh - r.top) / (vh * .75)))).toFixed(3)); }
+    // the sensor turns in 3D as the stages pass
+    var tq = turnAt(p), key = tq[0].toFixed(4) + ',' + tq[1].toFixed(4);
+    if (key !== turnKey) { turnKey = key; land.wcTurn = tq; if (window.wcTurn) window.wcTurn(land); }
   }
   // it runs with the scroll loop (and on resize and once things have loaded), not on every frame while the page is still
   onScroll(frame); addEventListener('resize', frame); addEventListener('load', frame);

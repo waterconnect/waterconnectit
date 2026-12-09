@@ -530,10 +530,19 @@ body{overflow:hidden}
   .map-title{display:none}
   .topbar h1{font-size:20px}
 }
+/* embedded in the site (index.html?embed, inside #dashboard and #athena): the site's scroll steps drive the views and
+   light the panel each step is about (.wc-focus); the rest dims a little. No link back to the site (it's around it) */
+html.embed .back-link{display:none}
+html.embed .card, html.embed .kpi{transition:opacity .45s ease, box-shadow .45s ease}
+html.embed .app.wc-focusing :is(.card, .kpi):not(.wc-focus):not(:has(.wc-focus)){opacity:.42}
+html.embed .wc-focus{box-shadow:0 0 0 2px #24aacc, 0 0 48px rgb(36 170 204 / .45), var(--gc-sh) !important}
 </style>
 </head>
 <body>
 <script>
+/* ?embed: the site shows this dashboard inside its Olympus and Athena sections */
+const EMBED = /[?&]embed\b/.test(location.search);
+if(EMBED) document.documentElement.classList.add('embed');
 /* desktop fit: lay the dashboard out at no less than 1360x860 logical px and scale it to fill the window */
 const SMALL = '(max-width:999px), (orientation:portrait)';
 function fitApp(){
@@ -976,6 +985,7 @@ function route(){
   if(!TITLES[v]) v = 'overview';
   $('#app').classList.toggle('route-map', mapMode);
   if(mapMode && !map) ensureMap();
+  if(v === 'overview' && !map && !small()) ensureMap();
   $('#app').dataset.route = mapMode ? 'map' : v;
   placeCtx();
   $('#app').classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
@@ -1666,10 +1676,10 @@ function newAlert(sev){
   toast(a);
 }
 let alertTimer;
-function scheduleAlert(){ clearTimeout(alertTimer); alertTimer = setTimeout(() => { if(!S.paused) newAlert(); scheduleAlert(); }, 26000 + Math.random() * 8000); }
+function scheduleAlert(){ clearTimeout(alertTimer); alertTimer = setTimeout(() => { if(!S.paused && !window.__wcOff) newAlert(); scheduleAlert(); }, 26000 + Math.random() * 8000); }
 
 function tick(){
-  if(S.frozen || S.paused || document.hidden) return;   // a hidden tab does no work
+  if(S.frozen || S.paused || document.hidden || window.__wcOff) return;   // a hidden tab (or a frame off screen) does no work
   S.saved += .35 + Math.random() * .3;
   const ks = $('#kSaved'); if(ks) ks.innerHTML = `${Math.round(S.saved).toLocaleString('en-GB')}<small>m³</small>`;
   $('#rpm').textContent = (1150 + Math.round(Math.random() * 70)).toLocaleString('en-GB');
@@ -1690,13 +1700,60 @@ $('#dbgReset').onclick = () => { closeMenu(); S.anchor = Date.now(); ALERTS = fr
 ALERTS = freshAlerts(); refreshStatuses();
 renderKPIs(); renderChips();
 window.addEventListener('hashchange', route);
-$('#v-overview').classList.add('on'); if(!small()) ensureMap();
+$('#v-overview').classList.add('on'); if(!small() && !(EMBED && location.hash && location.hash !== '#overview')) ensureMap();
 let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if(!small() && !map) ensureMap(); drawAll(); map && map.invalidateSize(); placeCtx(); frameMap(); }, 80); });
 route();
 setInterval(tick, 1500);
 scheduleAlert();
 document.fonts && document.fonts.ready.then(() => drawAll());
 window.__olympus = {S, selectNode, setCtx};
+
+/* ---------- embedded in the site ---------- */
+if(EMBED){
+  // views change without history entries, so the page's Back button stays the page's
+  const go = h => { if(location.hash !== '#' + h){ history.replaceState(null, '', '#' + h); route(); } };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+    e.preventDefault(); go(a.getAttribute('href').slice(1));
+  }, true);
+  // the wheel belongs to the page around: it moves the site's sections (the map keeps drag and double-click zoom)
+  addEventListener('wheel', e => {
+    e.preventDefault();
+    try{ parent.dispatchEvent(new WheelEvent('wheel', {deltaX:e.deltaX, deltaY:e.deltaY, deltaMode:e.deltaMode, ctrlKey:e.ctrlKey, cancelable:true})); }catch(err){}
+  }, {passive:false, capture:true});
+  // one state per step of the site's sections: a view, a context and the panels to light
+  const STEPS = {
+    cost:    {h:'overview', ctx:'all', focus:['#kpis .kpi:nth-child(3)', '#kpis .kpi:nth-child(5)']},
+    risk:    {h:'alerts', focus:['.atable', '#adetail']},
+    track:   {h:'node', focus:['#cgrid']},
+    scale:   {h:'overview', ctx:'all', focus:['.map-card', '#kpis .kpi:nth-child(1)'], fit:true},
+    anomaly: {h:'athena', focus:['.an-card']},
+    insight: {h:'athena', focus:['#healthList']},
+    predict: {h:'athena', focus:['#risks', '#afc1', '#afc2']}
+  };
+  let cur = null;
+  function light(list){
+    $$('.wc-focus').forEach(e => e.classList.remove('wc-focus'));
+    (list || []).forEach(q => { const el = $(q); const c = el && (el.closest('.card, .kpi') || el); if(c) c.classList.add('wc-focus'); });
+    $('#app').classList.toggle('wc-focusing', !!(list && list.length));
+  }
+  window.wcDemo = {
+    show(key){
+      const st = STEPS[key]; if(!st) return; cur = key;
+      if(S.selected) closePanel();
+      if(st.ctx && S.ctx !== st.ctx) setCtx(st.ctx);
+      go(st.h);
+      // after the view has rendered (the KPIs and lists are rebuilt on render)
+      requestAnimationFrame(() => { light(st.focus); if(st.fit && map){ map.invalidateSize(); fitCtx(); } });
+    },
+    pause(off){ window.__wcOff = !!off; }
+  };
+  // a click inside the dashboard is the visitor taking over: the lights go off until the next step
+  document.addEventListener('pointerdown', () => { cur = null; light(null); }, true);
+  // the KPIs are rebuilt by live updates: keep the lit tiles lit
+  new MutationObserver(() => { if(cur && STEPS[cur].focus.some(q => q.startsWith('#kpis')) && !$('#kpis .wc-focus')) light(STEPS[cur].focus); }).observe($('#kpis'), {childList:true});
+  parent.postMessage({wcDemo:'ready'}, location.origin);
+}
 })();
 </script>
 </body>
