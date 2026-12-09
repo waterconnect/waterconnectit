@@ -295,3 +295,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Sharp photos in "From source to tap is broken"
 - The three photos now come from the pptx originals (720 and 1024px wide) instead of the PDF's Canva upscales, at their own size plus a 560px copy, with a correct `sizes` so the browser fetches the right one.
 - The cards are 4:3 (square on 1024–1279), so the photos are no longer stretched across tall cards; the section's content is centred in its screen.
+
+### Light theme, hero, phones, demo buttons
+- **Light theme:** the dark hero ends on a clean edge instead of fading through a muddy grey into the light ground.
+- **Hero:** the sensor moved to the right of the scene (it covered the glow), the dashboard upper left is now live (the playground, loaded after the entrance), the lines and pulses are fainter, and the words are fewer: kicker, title, one plain line, the button.
+- **Live demos:** the dashboard's frame is solid (no doodles through it); "Open the full demo" became the hero's "Try the live demo" button.
+- **Phones:** on real phone heights (640-700px under the browser bars) the pinned demos, the story and the hero size their pictures from the screen's height, so the headings no longer slide under the bar and the buttons stay on screen.

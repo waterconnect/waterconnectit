@@ -732,7 +732,8 @@
   .hero h1 .kicker { color: rgb(244 247 249 / .78); }
   /* the hero stays dark in the light theme too (as the light deck's title and divider slides): its words in white */
   html[data-theme="light"] .hero.hero--product { --p-ink: #f4f7f9; --ink: #f4f7f9; --p-muted: #c7d3de; --muted: #c7d3de; color: #f4f7f9; }
-  html[data-theme="light"] .hero.hero--product::after { height: 22%; }
+  /* light theme: the dark hero ends on a clean edge (a fade from the navy to the light ground went through a muddy grey) */
+  html[data-theme="light"] .hero.hero--product::after { display: none; }
 
   /* ---- the team: each photo opens the person's LinkedIn (the LinkedIn mark in a corner; the photo zooms on hover) ---- */
   #team a.tile__media--link { display: block; color: inherit; text-decoration: none; }
@@ -860,6 +861,53 @@
     .stepdots button { width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .stepdots button::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: rgb(36 170 204 / .35); transition: width .35s cubic-bezier(.2, .7, .2, 1), background .35s ease; }
     .stepdots button.is-on::before { width: 22px; background: #24aacc; }
+  }
+
+  /* ---- hero, round 3 (client's notes): the sensor on the right, in front of the valley, so it covers nothing; the
+     Olympus dashboard upper left, live (the playground in a frame, loaded once the entrance is done, its screenshot
+     shown until then); the lines and pulses quieter; fewer words ---- */
+  .hero--split .hero-scene__dash { width: 74cqw; left: 0; right: auto; top: 2cqh; }
+  .hero--split .hero-scene__valley { width: 70cqw; left: auto; right: 0; bottom: 0; }
+  .hero--split .hero-scene__device { --dh2: min(84cqh, 62cqw); left: auto; right: 1cqw; bottom: 4cqh; }
+  /* the glow (the hero's "sun") stays clear on the left of the scene, between the dashboard and the valley */
+  .hero--split .hero__glow { inset: 14% 36% 4% -6%; }
+  .hero-scene__screen { position: relative; overflow: hidden; aspect-ratio: 1360 / 860; border-radius: 14px; background: #0e0637;
+    box-shadow: 0 40px 80px -30px rgb(2 0 20 / .85), 0 0 0 1px rgb(255 255 255 / .1); }
+  .hero--split .hero-scene__screen img.hero-scene__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; transform: none; box-shadow: none; border-radius: 0; transition: opacity .6s ease; }
+  .hero-scene__screen iframe { position: absolute; left: 0; top: 0; width: 1360px; height: 860px; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .6s ease; color-scheme: dark; }
+  .hero-scene__screen.is-live iframe { opacity: 1; }
+  .hero-scene__screen.is-live img.hero-scene__shot { opacity: 0; }
+  @media (max-width: 1023px) { .hero-scene__screen iframe { pointer-events: none; } }
+  .hero__lead { font-weight: 400; color: rgb(244 247 249 / .82); }
+  .hero__lines path { stroke: rgb(255 255 255 / .075); }
+  .hero__pulse { stroke: rgb(127 227 247 / .6); stroke-width: 1.6; filter: drop-shadow(0 0 4px rgb(36 170 204 / .5)); }
+  @keyframes hero-pulse { 0% { stroke-dashoffset: 90; opacity: 0; } 8% { opacity: .55; } 85% { opacity: .55; } 100% { stroke-dashoffset: -2600; opacity: 0; } }
+  @media (max-width: 639px) {
+    .hero--split .hero-scene__dash { width: 80cqw; top: 4cqh; left: 0; }
+    .hero--split .hero-scene__valley { width: 82cqw; right: -2cqw; }
+  }
+
+  /* ---- the live demos: the dashboard's frame is solid, so the doodles never show through it ---- */
+  .demo .demo__frame { background: #120a44; box-shadow: 0 30px 70px -30px rgb(2 0 20 / .8); }
+  .demo .demo__frame::before, .demo .demo__frame::after { display: none; }
+  html[data-theme="light"] .demo .demo__frame { background: #ffffff; box-shadow: 0 24px 60px -28px rgb(14 6 55 / .35); }
+  .demo .demo__open { justify-self: start; }
+  /* the list a little tighter on desktop, so the button always sits inside the screen with the four points */
+  @media (min-width: 1024px) { .demo .rows > li { padding-block: var(--s-3); } .demo__text { gap: var(--s-4); } .demo__text .section-head p:not(.product-name) { font-size: 19px; } }
+  @media (max-width: 1023px) { .demo .demo__open { justify-self: center; } }
+
+  /* ---- phones, any height (a real phone shows 640-700px under its browser bars): the pinned sections and the hero
+     size their pictures from the screen's height, so the heading never slides under the bar and the button stays in ---- */
+  @media (max-width: 639px) {
+    .demo__grid { gap: var(--s-3); }
+    .demo__text .section-head .product-name--lead { font-size: 24px; margin: 0 0 4px; }
+    .demo__text .section-head h2 { font-size: 28px; }
+    .demo__view { width: min(100%, calc((100svh - var(--padt) - var(--padb) - var(--bar) - 250px) * 1.58)); }
+    .demo .rows > li { padding-block: var(--s-2); }
+    .demo .stepdots button { height: 28px; }
+    .story__scene { width: min(100%, 640px, calc((100svh - var(--padt) - var(--padb) - var(--bar) - 330px) * 1.5)); }
+    .story__text h2 { font-size: 28px; }
+    .hero--split .hero__stage { aspect-ratio: auto; height: clamp(220px, calc(100svh - 390px), 380px); }
   }
 
   /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
@@ -1031,14 +1079,14 @@
       <div class="hero__head">
         <div>
           <h1 id="hero-h"><span class="kicker">From broken systems to smart networks</span> The <span class="hl">Water Intelligence</span> Era Starts Here</h1>
-          <p class="hero__lead"><strong>Smart IoT Monitoring Solution for Pollution &amp; Leak Detection.</strong> <span class="hero__more">A sensor in the pipe network measures water quality and flow 24/7; AI flags leaks, theft and contamination on the map.</span></p>
+          <p class="hero__lead">Smart IoT Monitoring Solution for Pollution &amp; Leak Detection</p>
           <div class="btn-row hero__cta"><a class="btn btn--primary" href="#dashboard"><span class="btn__label">Try the live demo</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
         </div>
       </div>
       <div class="hero__stage">
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
-        <div class="hero-scene" role="img" aria-label="The Water Connect sensor in front of a green valley with clear water, the Olympus dashboard behind them">
-          <div class="hero-scene__dash"><img src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"></div>
+        <div class="hero-scene" role="group" aria-label="The Olympus dashboard, live, behind a green valley with clear water and the Water Connect sensor">
+          <div class="hero-scene__dash"><div class="hero-scene__screen"><img class="hero-scene__shot" src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"><iframe data-src="playground/?embed#overview" title="The Olympus dashboard, live, with illustrative data" tabindex="-1"></iframe></div></div>
           <div class="hero-scene__device"><canvas class="dev3d" data-model="poseidon" data-pose="hero" aria-hidden="true"></canvas></div>
           <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
@@ -1112,7 +1160,7 @@
             <li data-demo="track"><span class="rows__name">Real-Time Tracking<p>Live data from sensors</p></span></li>
             <li data-demo="scale"><span class="rows__name">Scalability<p>No limits on growth</p></span></li>
           </ol>
-          <a class="link demo__open" href="playground/">Open the full demo</a>
+          <a class="btn btn--primary demo__open" href="playground/"><span class="btn__label">Try the live demo</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
         </div>
         <div class="demo__view">
           <div class="app-shot demo__frame">
@@ -1138,7 +1186,7 @@
             <li data-demo="insight"><span class="rows__name">Data Insights<p>Turn data into decisions</p></span></li>
             <li data-demo="predict"><span class="rows__name">Failure Prediction<p>Acts before pipes break</p></span></li>
           </ol>
-          <a class="link demo__open" href="playground/#athena">Open the full demo</a>
+          <a class="btn btn--primary demo__open" href="playground/#athena"><span class="btn__label">Try the live demo</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
         </div>
         <div class="demo__view">
           <div class="app-shot demo__frame">
@@ -1305,8 +1353,8 @@
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della <span class="hl">Water Intelligence</span> inizia qui'],
-    ['.hero__lead', 0, 'html', '<strong>Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite.</strong> <span class="hero__more">Un sensore nella rete idrica misura qualità e portata dell’acqua 24/7; l’AI segnala perdite, furti e contaminazioni sulla mappa.</span>'],
-    ['.hero-scene', 0, 'aria-label', 'Il sensore Water Connect davanti a una valle verde con l’acqua limpida, dietro la dashboard Olympus'],
+    ['.hero__lead', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
+    ['.hero-scene', 0, 'aria-label', 'La dashboard Olympus, dal vivo, dietro una valle verde con l’acqua limpida e il sensore Water Connect'],
     ['.hero__cta .btn__label', 0, 'html', 'Prova la demo live'],
     ['#problema-h', 0, 'html', '<span class="hl">Dalla fonte al rubinetto, il sistema è</span> <strong>rotto</strong>'],
     ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
@@ -1321,8 +1369,9 @@
       'Conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
     ['#dashboard-h', 0, 'html', 'Dashboard di monitoraggio'],
     ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata.'],
+    ['.hero-scene iframe', 0, 'title', 'La dashboard Olympus, dal vivo, con dati illustrativi'],
     ['.demo iframe', 'all', 'title', ['La dashboard Olympus, dal vivo, con dati illustrativi', 'Athena nella dashboard Olympus, dal vivo, con dati illustrativi']],
-    ['.demo__open', 'all', 'html', ['Apri la demo completa', 'Apri la demo completa']],
+    ['.demo__open .btn__label', 'all', 'html', ['Prova la demo live', 'Prova la demo live']],
     ['#dashboard .rows .rows__name', 'all', 'html', [
       'Riduzione dei costi<p>Taglia i costi e l’acqua non fatturata (NRW)</p>',
       'Mitigazione del rischio<p>Acqua sicura, zero sanzioni</p>',
@@ -1510,6 +1559,23 @@
   }
   if (!html.classList.contains('intro-on')) { play(); return; }
   new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); play(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+<script>
+/* the hero's dashboard goes live once the entrance is done (and the page has settled): the playground loads in the
+   frame, scaled from its 1360x860 desktop layout; its screenshot stays until the live one is ready. Its wheel moves
+   the page (the playground passes it up), its data rests while the hero is off screen */
+(function () {
+  var html = document.documentElement, box = document.querySelector('.hero-scene__screen'); if (!box) return;
+  var frame = box.querySelector('iframe');
+  function fit() { frame.style.transform = 'scale(' + (box.clientWidth / 1360).toFixed(4) + ')'; }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(box); fit();
+  function api() { try { return frame.contentWindow && frame.contentWindow.wcDemo; } catch (e) { return null; } }
+  addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.wcDemo === 'ready') box.classList.add('is-live'); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (l) { var d = api(); if (d) d.pause(!l[0].isIntersecting); }).observe(box);
+  function load() { if (frame.src) return; var go = function () { frame.src = frame.dataset.src; }; ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 600); }
+  if (!html.classList.contains('intro-on')) addEventListener('load', function () { setTimeout(load, 400); });
+  else new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); setTimeout(load, 900); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 <!-- GSAP + ScrollTrigger: the landscape story's scroll-scrubbed timeline -->
