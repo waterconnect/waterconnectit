@@ -324,3 +324,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### The demo's own map in the screenshots
 - The phone mockups' screenshots (`img/phone/`) and the Olympus view in the landscape story (`img/olympus-overview*.webp`) were captured without WebGL, so the playground had fallen back to its raster map; recaptured with WebGL on, they now show the demo's MapLibre vector map. `tools/cdp_shot.mjs` turns WebGL on for every capture.
 - The story's Olympus view is now captured in the same state as the laptop at Scalability (embed mode, `wcDemo.show('scale')`, 1360x860), so both maps have the same framing; before, it was the overview's opening view, wider and with other clusters.
+
+### Athena's anomaly chart always visible
+- In the playground's Athena view the legend sat beside the four figures and wrapped into a tall column, leaving the bar chart about 35px at the dashboard's 1360x860 (so in the site's laptop it looked missing, and on real desktops it came and went with the window size). The legend now has its own row under the figures and the first row is a little taller: the chart is 156-234px at every size tried.
+- The health list is tightened so its last row no longer touches the card's edge, and the story's Athena view (`img/athena*.webp`) is recaptured with the full chart.
