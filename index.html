@@ -53,6 +53,7 @@
 <script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo(0,0);addEventListener('load',function(){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})});addEventListener('pageshow',function(e){if(e.persisted)window.scrollTo(0,0)})}catch(e){}})()</script>
 <script>(function(){try{if(localStorage.getItem('wc-lang')==='it')document.documentElement.lang='it'}catch(e){}})()</script>
 <script>(function(){try{var t=localStorage.getItem('wc-theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name=theme-color]').setAttribute('content','#f4f7f9')}}catch(e){}})()</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
@@ -196,8 +197,21 @@
   .hero-scene__device { height: calc(var(--u) * var(--sh)); left: calc(50% + var(--u) * (var(--cx) - var(--sw) / 2)); top: calc(50% - var(--u) * (var(--cy) + var(--sh) / 2)); }
   .hero-scene__dash img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 1.4); transform: rotate(60deg);
     box-shadow: 0 30px 60px -20px rgb(2 0 20 / .7), 0 0 0 1px rgb(255 255 255 / .06); }
-  .hero-scene__device img { display: block; height: 100%; width: auto; transform: rotate(30deg);
+  .hero-scene__valley { pointer-events: none; }   /* the valley lies over the sensor: let the drag reach the 3D model */
+
+  /* the 3D sensors (js/devices3d.js), the only pictures of the device: one WebGL renderer draws every view into its
+     own 2D canvas, on demand. The model fades in once drawn; it turns with a drag (on touch only sideways, so the page still scrolls) or the arrow
+     keys, then eases back to its pose */
+  .dev3d { display: block; opacity: 0; transition: opacity .6s ease; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .dev3d.is-ready { opacity: 1; }
+  .dev3d.is-grabbing { cursor: grabbing; }
+  .dev3d:focus-visible { outline: 2px solid var(--p-accent, #24aacc); outline-offset: 4px; border-radius: 12px; }
+  /* the hero's sensor is drawn in a square round its box, so the 30° roll (done in 3D) never clips */
+  .hero-scene__device { width: calc(var(--u) * var(--sw)); }
+  .hero-scene__device .dev3d { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * var(--sh) * 1.45); aspect-ratio: 1; transform: translate(-50%, -50%);
     filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 60px rgb(36 170 204 / .22)); }
+  #moduli .panel .dev3d { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 24px 30px rgb(2 0 20 / .5)); }
+  .device-stage .dev3d { position: relative; width: min(92%, 480px); aspect-ratio: 1; filter: drop-shadow(0 40px 50px rgb(2 0 20 / .6)); }
   @media (max-width: 1023px) { .hero-scene > * { --u: min(.74cqh, .44cqw); } }   /* the whole V stays inside a narrow screen */
   /* the kit lays the head out beside the product only when the stage holds an img: the same for the scene */
   @media (min-width: 1024px) {
@@ -229,7 +243,6 @@
   /* modules: photo panels inside glass cards */
   #moduli .panel { --p-h: 320px; background: none; }
   #moduli .panel--inset { margin-top: 24px; }
-  #moduli .panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .card .t-label { color: #7fd8ee; margin: 0 0 var(--s-3); }
   .card > p:not(.t-label) { color: var(--p-ink); }
 
@@ -263,7 +276,6 @@
   .steps p { margin: 0; color: color-mix(in oklab, var(--p-ink) 80%, var(--p-muted)); }
   .device-stage { position: relative; display: grid; place-items: center; min-height: 100%; }
   .device-stage__glow { position: absolute; inset: 8% 6%; width: auto; height: auto; pointer-events: none; }
-  .device-stage img { position: relative; width: min(78%, 420px); height: auto; filter: drop-shadow(0 40px 50px rgb(2 0 20 / .6)); }
 
   /* market: the deck's bar chart, live HTML on the brand band */
   .market-stat { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-stat); letter-spacing: -0.02em; margin: var(--s-7) 0 var(--s-1); }
@@ -293,7 +305,7 @@
     .app-shot--map .app-shot__screen { aspect-ratio: 16 / 10; }
     #moduli .panel { --p-h: 340px; }
     .device-stage { min-height: 260px; margin-top: var(--s-7); }
-    .device-stage img { width: auto; height: 260px; }
+    .device-stage .dev3d { width: auto; height: 300px; }
   }
   @media (max-width: 639px) {
     .app-shot--map { display: none; }
@@ -392,8 +404,9 @@
   }
   #fonte .wrap { position: relative; }
   .rider { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; transform-origin: 50% 50%; will-change: transform; filter: drop-shadow(0 30px 40px rgb(2 0 20 / .6)) drop-shadow(0 0 40px rgb(36 170 204 / .25)); opacity: 0; transition: opacity .3s ease; }
-  html.has-rider #percorso .device-stage img { visibility: hidden; }
+  html.has-rider #percorso .device-stage .dev3d { opacity: 0; transition: none; }   /* the rider draws it; the canvas stays to take the drag */
   html.has-rider .rider { opacity: 1; }
+  html:not(.has-rider) canvas.rider { display: none; }   /* the 3D rider is drawn only where it flies (desktop) */
   /* the dashboard rises from the table to face you; the market bars grow to their values */
   .app-shot.is-tilt { transform: perspective(1400px) rotateX(calc(var(--tilt, 0) * 20deg)) scale(calc(1 - var(--tilt, 0) * .08)); transform-origin: 50% 100%; will-change: transform; }
 
@@ -714,7 +727,7 @@
   html[data-theme="light"] .app-shot__bar i { background: rgb(14 6 55 / .2); }
   html[data-theme="light"] .hero-scene__valley { filter: drop-shadow(0 30px 40px rgb(14 6 55 / .25)); }
   html[data-theme="light"] .hero-scene__dash img { box-shadow: 0 30px 60px -24px rgb(14 6 55 / .45); }
-  html[data-theme="light"] .hero-scene__device img { filter: drop-shadow(0 30px 40px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .2)); }
+  html[data-theme="light"] .hero-scene__device .dev3d { filter: drop-shadow(0 30px 40px rgb(14 6 55 / .3)) drop-shadow(0 0 60px rgb(36 170 204 / .2)); }
   /* the market chart on the light theme: a white glass box, the bars in the brand cyan, the words in the navy */
   html[data-theme="light"] .chart { background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(232 242 247 / .85)); box-shadow: 0 24px 60px -28px rgb(14 6 55 / .25); --p-accent-ink: #0e0637; }
   html[data-theme="light"] .chart__bar { background: linear-gradient(180deg, #24aacc, #1588b2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 18px 30px -18px rgb(21 136 178 / .55); }
@@ -840,7 +853,7 @@
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
         <div class="hero-scene" role="img" aria-label="A green valley with clear water; behind it, tilted on the diagonals, the Water Connect sensor on the right and the Olympus dashboard on the left">
           <div class="hero-scene__dash"><img src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"></div>
-          <div class="hero-scene__device"><img src="img/device-render.webp" alt="" width="494" height="669" fetchpriority="high"></div>
+          <div class="hero-scene__device"><canvas class="dev3d" data-model="poseidon" data-pose="hero" aria-hidden="true"></canvas></div>
           <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
       </div>
@@ -880,19 +893,19 @@
           <p class="t-label product-name">Poseidon</p>
           <h3>Detects contamination</h3>
           <p>Safeguards against contamination: it measures water quality continuously and alerts you the moment a pollutant enters.</p>
-          <div class="panel panel--inset"><img width="1024" height="683" src="img/outfall.webp" srcset="img/outfall-480.jpg 480w, img/outfall.webp 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="An outfall pouring water into a river among reeds" loading="eager" decoding="async" data-source="client" data-subject="outfall into a river"></div>
+          <div class="panel panel--inset"><canvas class="dev3d" data-model="poseidon" data-pose="card" tabindex="0" role="img" aria-label="The Poseidon sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Echo</p>
           <h3>Finds leaks and theft</h3>
           <p>Prevents water loss and theft: it spots pressure drops and unusual draws and points to the stretch of pipe to check.</p>
-          <div class="panel panel--inset"><img width="1024" height="576" src="img/leak.webp" srcset="img/leak-360.webp 360w, img/leak.webp 1024w" sizes="(max-width: 639px) 100vw, 50vw" alt="A buried pipe spraying water from a break" loading="eager" decoding="async" data-source="client" data-subject="leak from a buried pipe"></div>
+          <div class="panel panel--inset"><canvas class="dev3d" data-model="echo" data-pose="card" tabindex="0" role="img" aria-label="The Echo sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
         <article class="card card--row span-4">
           <p class="t-label product-name">Hygea</p>
           <h3>Proves the water is safe</h3>
           <p>Guarantees safe water compliance: it keeps the quality record regulators ask for, from source to tap.</p>
-          <div class="panel panel--inset"><img width="720" height="480" src="img/tap.webp" srcset="img/tap-480.webp 480w, img/tap.webp 720w" sizes="(max-width: 639px) 100vw, 50vw" alt="A hand filling a glass of water at the tap" loading="eager" decoding="async" data-source="client" data-subject="water from the tap"></div>
+          <div class="panel panel--inset"><canvas class="dev3d" data-model="hygea" data-pose="card" tabindex="0" role="img" aria-label="The Hygea sensor in 3D: drag it or use the arrow keys to turn it"></canvas></div>
         </article>
       </div>
     </div>
@@ -1002,7 +1015,7 @@
       </div>
       <div class="device-stage span-6 start-7">
         <svg class="device-stage__glow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-stage)"/></svg>
-        <img src="img/device-render.webp" alt="The Water Connect sensor in three-quarter view" width="494" height="669" loading="lazy" data-source="client" data-subject="Water Connect sensor">
+        <canvas class="dev3d" data-model="poseidon" data-pose="stage" tabindex="0" role="img" aria-label="The Water Connect sensor in 3D: drag it or use the arrow keys to turn it"></canvas>
       </div>
     </div>
     </div>
@@ -1103,7 +1116,6 @@
       'Protegge dalla contaminazione: misura di continuo la qualità dell’acqua e ti avvisa nel momento in cui entra un inquinante.',
       'Previene perdite e furti d’acqua: individua cali di pressione e prelievi anomali e indica il tratto di tubo da controllare.',
       'Garantisce la conformità dell’acqua potabile: conserva lo storico della qualità richiesto dagli enti di controllo, dalla fonte al rubinetto.']],
-    ['#moduli .panel img', 'all', 'alt', ['Uno scarico che riversa acqua in un fiume tra i canneti', 'Un tubo interrato che spruzza acqua da una rottura', 'Una mano che riempie un bicchiere d’acqua al rubinetto']],
     ['#dashboard-h', 0, 'html', 'La dashboard di Water Connect'],
     ['#dashboard .section-head p:not(.product-name)', 0, 'html', 'Tutti i sensori della rete su un’unica mappa, con qualità, pressione e portata. Quando una lettura esce dal suo intervallo, l’allerta arriva con il punto esatto.'],
     ['#dashboard .app-shot', 'all', 'aria-label', ['La dashboard Olympus: le viste a sinistra, gli indicatori in alto, la mappa della rete con i sensori al centro, gli allarmi in tempo reale e la previsione di Athena a destra', 'Dettaglio della mappa: i sensori lungo la valle del fiume, raggruppati per paese, ciascuno con il suo stato']],
@@ -1133,7 +1145,8 @@
     ['#percorso-h', 0, 'html', 'Quattro fasi verso il mercato'],
     ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
     ['.steps p', 'all', 'html', ['Calibrazione dei sensori ed energy harvesting.', 'Clustering della flotta e gestione dei dati.', 'Rilevamento delle anomalie e manutenzione predittiva.', 'Certificazioni e preparazione al mercato.']],
-    ['.device-stage img', 0, 'alt', 'Il sensore Water Connect visto di tre quarti'],
+    ['.device-stage .dev3d', 0, 'aria-label', 'Il sensore Water Connect in 3D: trascinalo o usa le frecce per girarlo'],
+    ['#moduli .dev3d', 'all', 'aria-label', ['Il sensore Poseidon in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Echo in 3D: trascinalo o usa le frecce per girarlo', 'Il sensore Hygea in 3D: trascinalo o usa le frecce per girarlo']],
     ['#mercato-h', 0, 'html', 'Un mercato che cresce del 12,5% l’anno'],
     ['#mercato .section-head p', 0, 'html', 'Il monitoraggio idrico intelligente passa da 19 a 61,7 miliardi di dollari tra il 2024 e il 2034. La maggior parte dei gestori usa ancora sistemi obsoleti e letture periodiche.'],
     ['.market-stat', 0, 'html', '61,7 mld $ entro il 2034'],
@@ -1645,7 +1658,7 @@ addEventListener('DOMContentLoaded', function () {
   if (window.ScrollCraft) ScrollCraft.mount(document);
   var html = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var sec = document.getElementById('percorso'), steps = [].slice.call(sec.querySelectorAll('.steps > li'));
-  var dock = document.querySelector('.fonte__dock'), land = sec.querySelector('.device-stage img');
+  var dock = document.querySelector('.fonte__dock'), land = sec.querySelector('.device-stage .dev3d');
   var shot = document.querySelector('#dashboard .app-shot'), chart = document.querySelector('.chart');
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -1707,8 +1720,11 @@ addEventListener('DOMContentLoaded', function () {
     };
     onScroll(go); go();
   }
-  var rider = new Image(); rider.src = land.getAttribute('src'); rider.alt = ''; rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
+  // the rider is a canvas that js/devices3d.js draws the roadmap's 3D sensor into (window.wcRider)
+  var rider = document.createElement('canvas');
+  rider.className = 'rider'; rider.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rider);
+  window.wcRider = rider; dispatchEvent(new Event('wc-rider'));
   var riderW = 0, riderT = '';
   var LIT = steps.map(function (li, i) { return .06 + i * .24; });   // pin progress at which each stage lights
   function frame() {
@@ -1735,7 +1751,7 @@ addEventListener('DOMContentLoaded', function () {
       var k = (a.width + (b.width - a.width) * e) / b.width;
       var x = a.left + (b.left - a.left) * e - (1 - k) * b.width / 2, y = a.top + (b.top - a.top) * e - (1 - k) * b.height / 2;
       var rot = (1 - e) * -16 + (p - .5) * 12 * e, drop = e >= 1 ? (p - .5) * 60 : 0;
-      if (riderW !== b.width) { riderW = b.width; rider.style.width = b.width + 'px'; }
+      if (riderW !== b.width) { riderW = b.width; rider.style.width = b.width + 'px'; rider.style.height = b.height + 'px'; }
       var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + drop).toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
       if (tf !== riderT) { riderT = tf; rider.style.transform = tf; }
     }
@@ -1747,6 +1763,7 @@ addEventListener('DOMContentLoaded', function () {
   requestAnimationFrame(frame);
 });
 </script>
+<script type="module" src="js/devices3d.js"></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>

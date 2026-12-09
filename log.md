@@ -254,3 +254,10 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Story order:** Poseidon, Hygea, Echo, Athena, Olympus, as in the deck. Poseidon clears the water, Hygea spreads the green, Echo grows the trees, Athena raises the sun, Olympus brings the flowers; the pin grew to 6 screens and snaps after each act.
 - **The sun:** drawn in the story's flat style (`tools/story_sun.py`, approved by the client): amber tones, thin rounded-end rays; it rises from behind the hills to a spot clear of every other element.
 - **Athena section:** after the dashboard, "The AI engine behind Olympus" with the deck's three capabilities beside a shot of the playground's Athena view; Italian copy included.
+
+## 2026-12-09
+
+### 3D sensors you can turn
+- **The client's models:** `assets/models/poseidon.glb`, `echo.glb`, `hygea.glb` (same housing, the LED ring cyan, orange or green) replace the sensor's PNG render in the hero and the roadmap (Poseidon), and the photos in the three module cards (each its own module). The flying sensor ("rider") carries the same 3D picture from the statement into the roadmap.
+- **Interaction:** drag to turn the sensor (on touch only sideways, so the page still scrolls), arrow keys on a focused one; let go, it keeps a little spin, then eases back to its pose. Each sensor turns in once the first time it shows. No zoom: the wheel keeps scrolling the page, and the scrolling itself is unchanged.
+- **How:** `js/devices3d.js`, three.js r170 from jsDelivr (importmap in `<head>`). One WebGL renderer off the page draws each view on demand and copies it into the view's own 2D canvas: one context, nothing drawn while the page is still, models loaded as their section nears. The models are the only pictures of the device (client's request): the old PNG render and the module photos are gone. The page must be served over http to show them (from `file://` the browser blocks the module and the `.glb` files).
