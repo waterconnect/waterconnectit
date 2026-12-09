@@ -17,11 +17,13 @@
 <meta name="page-type" content="product">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<!-- the decks' only typeface, Open Sauce One, Regular and Bold (WaterConnectPitchDark/Light.pdf): the whole page is set in it.
-     The entrance draws the name in Bold at once, so both files are fetched straight away -->
+<!-- the Olympus demo's type (playground/index.html, client's request): IBM Plex Sans for the text and headlines, IBM Plex
+     Mono for the small labels and figures' units, Open Sauce One Bold only for the names (the logo, the products). The
+     entrance draws the name in Open Sauce Bold at once, so that file is fetched straight away -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/files/open-sauce-one-latin-700-normal.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/files/open-sauce-one-latin-400-normal.woff2" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-400.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.3.0/latin-700.css">
 <!-- Lenis: smooth scrolling, so every scroll-driven move (parallax, the roadmap, the statement sway) glides instead of stepping -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.css">
@@ -37,9 +39,9 @@
   --p-accent: #24aacc; --p-accent-ink: #0e0637; --p-action: #24aacc; --p-action-ink: #0e0637;
   --p-inv-bg: #f4f7f9; --p-inv-surface: #e1e4eb; --p-inv-ink: #0e0637; --p-inv-muted: #575b7e;
   --p-inv-accent: #0e0637; --p-inv-accent-ink: #f4f7f9; --p-inv-action: #0e0637; --p-inv-action-ink: #f4f7f9;
-  --font-display: "Open Sauce One", system-ui, sans-serif;
-  --font-text: "Open Sauce One", system-ui, sans-serif;
-  --font-mono: "Open Sauce One", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --display-weight: 400;
   --display-tracking: -0.025em;
   --display-tracking-xl: -0.035em;
@@ -1061,6 +1063,40 @@
     ::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); background-clip: padding-box; }
     ::-webkit-scrollbar-corner { background: transparent; }
   }
+
+  /* ---- the Olympus demo's theme (playground/index.html), client's request: the site follows the demo ----
+     type: IBM Plex Sans for text and headlines (Regular, the emphasis and titles in SemiBold 600 as in the demo), IBM
+     Plex Mono for the small labels, Open Sauce One Bold kept for the names only (the logo, POSEIDON, OLYMPUS, the
+     team's kicker), as the demo keeps it for OLYMPUS and its module badges */
+  h1, h2 { letter-spacing: -0.02em; }
+  :is(h1, h2, .section-head p, .market-legacy, .hero__lead) strong { font-weight: 600; }
+  .hero h1, #mercato-h { font-weight: 600; letter-spacing: -0.025em; }
+  h3, .card > h3, .tile__head > h3, .steps h3, .story__steps h3, :is(#dashboard, #athena) .rows .rows__name { font-weight: 600; letter-spacing: -0.01em; }
+  .btn, .footer__lede { font-weight: 600; }
+  .nav__link { font-weight: 500; }
+  .lang-toggle { font-weight: 500; }
+  .kicker--name, .story__tag--now { font-family: "Open Sauce One", var(--font-display); font-weight: 700; }
+  .factcard__value, .market-stat, .facts .rows__value, .chart__tip-val, .orbit__code { font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+  .chart__years li.is-on { font-weight: 500; }
+  /* the figures' labels as the demo's KPI labels: Plex Mono, small capitals spaced out, in the muted ink */
+  .market-stats span:not(.market-stat), .chart__unit { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  /* the demo's radius scale (cards 20, inner boxes 14, small 10) and its buttons: 10px corners, SemiBold */
+  html[data-radius] { --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-btn: 10px; }
+  /* the demo's glass: the grey #aab7c4 frost over the navy (instead of the deep blue pane), and each card's light only
+     a faint hint in a corner, its centre outside the card (the client found full orbs intrusive in the demo): cyan
+     top left, green bottom right, blue top right, as the demo cycles them */
+  :root { --gc-bg: rgb(170 183 196 / .16); }
+  .glass-card, .card, .app-shot, #team .tile__media, .menu-card {
+    --orb-size: min(44%, 200px); --orb-x: calc(var(--orb-size) * -.5); --orb-y: calc(var(--orb-size) * -.5); --orb-o: .22;
+  }
+  :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card):nth-child(3n + 2) { --orb-size: min(44%, 200px); }
+  :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card):nth-child(3n + 2)::before { right: calc(var(--orb-size) * -.5); bottom: calc(var(--orb-size) * -.5); }
+  :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card):nth-child(3n) { --orb-size: min(44%, 200px); --orb-x: auto; --orb-y: calc(var(--orb-size) * -.5); }
+  :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card):nth-child(3n)::before { left: auto; right: calc(var(--orb-size) * -.5); }
+  html[data-theme="light"] :is(.glass-card, .card, .app-shot, #team .tile__media, .menu-card) { --orb-o: .26; }
+  /* the team's roles as the demo's badges: a tinted pill, no outline, the lighter cyan */
+  #team .tile__facts .role { border: 0; background: rgb(36 170 204 / .16); color: #5cc8e6; font-weight: 600; border-radius: 20px; }
+  html[data-theme="light"] #team .tile__facts .role { background: rgb(15 127 158 / .1); color: #0f7f9e; }
 </style>
 </head>
 <body>

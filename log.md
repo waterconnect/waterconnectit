@@ -341,3 +341,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Alert centre:** every column after the alert's name was shifted one place (the time cell was hidden with the secondary lines) and the names were cut to one letter; the time shows again and the columns fit.
 - **Node detail:** the header's name, badges and health ring overlapped at desktop sizes; the name now sits over its badges and the energy line may wrap. Both were visible in the site's laptop at Risk Mitigation and Real-Time Tracking.
 - **Map:** opened on another view, the playground built its map hidden and showed it empty on the overview; it's now built once it's on screen.
+
+### The site in the demo's theme
+- **Client's request:** the site now follows the look of the Olympus demo instead of the decks' type and cards (copy and brand colours unchanged).
+- **Type:** IBM Plex Sans for text and headlines, IBM Plex Mono for small labels and the chart's axes, Open Sauce One Bold kept only for names (the logo, the products, the team's kicker), as in the demo. Emphasis, titles, figures and buttons in SemiBold 600.
+- **Cards:** the demo's grey frost instead of the deep blue pane, with each card's light reduced to a faint hint in a corner, as in the demo; the demo's radii (20 / 14 / 10, buttons 10px); the team's roles as the demo's tinted badges.
+- **Light theme kept**, with the same type and corner lights (the demo has no light theme).
