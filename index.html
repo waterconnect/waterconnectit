@@ -485,7 +485,10 @@
   .chart__unit, .chart__grid span { font-size: 14px; }
   .nav__link { font-size: 16px; }
   /* six words in the bar (AI Engine added): on a small laptop they sit closer, so Demo never runs under Contact us */
-  @media (min-width: 1024px) and (max-width: 1279px) { header.nav .nav__bar { gap: var(--s-4); } header.nav .nav__link { font-size: 14px; padding: 0 7px; } header.nav .nav__link::before { left: 7px; right: 7px; } }
+  /* seven words in the bar (Roadmap added): closer on laptops; on the smallest (1024-1199) the logo keeps only its drop */
+  @media (min-width: 1024px) and (max-width: 1279px) { header.nav .nav__bar { gap: var(--s-3); } header.nav .nav__link { font-size: 14px; padding: 0 6px; } header.nav .nav__link::before { left: 6px; right: 6px; } }
+  @media (min-width: 1024px) and (max-width: 1199px) { header.nav .nav__logo .logo-name { display: none; } }
+  @media (min-width: 1280px) and (max-width: 1439px) { header.nav .nav__link { padding: 0 10px; } header.nav .nav__link::before { left: 10px; right: 10px; } }
   @media (max-width: 639px) {
     .hero--product h1 { font-size: 37px; }
     #team .tile__head h3 { font-size: 18px; }
@@ -601,6 +604,7 @@
     header.nav.is-open .nav__item:nth-child(4) { animation-delay: .23s; }
     header.nav.is-open .nav__item:nth-child(5) { animation-delay: .28s; }
     header.nav.is-open .nav__item:nth-child(6) { animation-delay: .33s; }
+    header.nav.is-open .nav__item:nth-child(7) { animation-delay: .38s; }
     header.nav.is-open .nav__actions > .btn--primary { animation: wc-foot-in .42s .2s cubic-bezier(.2, .8, .2, 1) both; }
     header.nav.is-closing .nav__links { animation: wc-sheet-out .22s cubic-bezier(.5, 0, .75, 0) both; }
     header.nav.is-closing .nav__item { animation: none; }
@@ -917,8 +921,9 @@
   .story__sensor { position: absolute; width: 11%; translate: -50% -100%; pointer-events: none; z-index: 2; }
   .story__sensor img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgb(2 0 20 / .45)); }
   .story__sensor--poseidon { left: 58%; top: 50%; }
-  .story__sensor--hygea { left: 82%; top: 64%; }
-  .story__sensor--echo { left: 22%; top: 27%; }   /* on the open grass of the left hill, like Hygea on the right (not on the tree) */
+  .story__sensor--hygea { left: 83%; top: 78%; }
+  /* Echo on the grass behind Hygea, further back (smaller, under it), well apart from it, clear of the trees */
+  .story__sensor--echo { left: 86%; top: 56%; width: 9%; z-index: 1; }
   .story__ping { position: absolute; left: 50%; bottom: -4%; width: 180%; aspect-ratio: 3 / 1; translate: -50% 50%; border-radius: 50%; border: 2px solid rgb(36 170 204 / .9); opacity: 0; }
   .story__sensor, .story__screen { opacity: 0; }
   .story__screen { position: absolute; left: 50%; top: 2%; width: 66%; translate: -50% 0; z-index: 0; }
@@ -1101,6 +1106,7 @@
       <div class="nav__item"><a class="nav__link" href="#moduli">Devices</a></div>
       <div class="nav__item"><a class="nav__link" href="#dashboard">Dashboard</a></div>
       <div class="nav__item"><a class="nav__link" href="#athena">AI Engine</a></div>
+      <div class="nav__item"><a class="nav__link" href="#percorso">Roadmap</a></div>
       <div class="nav__item"><a class="nav__link" href="#mercato">Market</a></div>
       <div class="nav__item"><a class="nav__link" href="#team">Team</a></div>
       <div class="nav__item"><a class="nav__link nav__link--demo" href="playground/">Demo</a></div>
@@ -1298,7 +1304,7 @@
     <div class="wrap grid">
       <div class="span-6">
         <div class="section-head">
-          <h2 id="percorso-h"><span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Four stages to market</h2>
+          <h2 id="percorso-h">Four stages to market</h2>
         </div>
         <ol class="steps">
           <li><span class="step-num">S1</span><h3>Monitoring</h3><p>Calibration, Energy Harvesting</p></li>
@@ -1411,7 +1417,7 @@
     ['meta[name=description]', 0, 'content', 'Sensori nella rete idrica e una dashboard con AI che segnalano perdite, furti d’acqua e contaminazioni sulla mappa, 24/7.'],
     ['.skip-link', 0, 'html', 'Vai al contenuto'],
     ['.nav__links', 0, 'aria-label', 'Principale'],
-    ['.nav__links .nav__link', 'all', 'html', ['Dispositivi', 'Dashboard', 'Motore AI', 'Mercato', 'Team', 'Demo']],
+    ['.nav__links .nav__link', 'all', 'html', ['Dispositivi', 'Dashboard', 'Motore AI', 'Roadmap', 'Mercato', 'Team', 'Demo']],
     ['.nav__actions .btn', 0, 'html', 'Contattaci'],
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della <span class="hl">Water Intelligence</span> inizia qui'],
@@ -1453,7 +1459,7 @@
       'Il motore AI individua le anomalie e prevede i guasti, così si può intervenire prima che una condotta ceda.',
       'Un’unica mappa per ogni sensore, per prendersi cura dell’acqua nel tempo.']],
     ['.story__scene', 0, 'aria-label', 'Un plastico di una valle che diventa più verde, con l’acqua più limpida, gli alberi, il sole che sorge e i fiori, a ogni soluzione: i sensori Poseidon, Hygea ed Echo vi si posano, e dietro sorge la dashboard Olympus, prima su Athena, poi sulla mappa'],
-    ['#percorso-h', 0, 'html', '<span class="kicker kicker--name"><span class="logo-name__w">WATER</span> CONNECT PATH</span> Quattro fasi verso il mercato'],
+    ['#percorso-h', 0, 'html', 'Quattro fasi verso il mercato'],
     ['.steps h3', 'all', 'html', ['Monitoraggio', 'Integrazione', 'Modellazione', 'Validazione']],
     ['.steps p', 'all', 'html', ['Calibrazione, Energy Harvesting', 'Clustering della flotta, Gestione dei dati', 'Rilevamento anomalie, Manutenzione predittiva', 'Certificazioni, Preparazione al mercato']],
     ['.device-stage .dev3d', 0, 'aria-label', 'Il sensore Water Connect in 3D: trascinalo o usa le frecce per girarlo'],

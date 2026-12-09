@@ -311,3 +311,8 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Hero laptop + phone; Echo on the grass
 - **Hero:** the live dashboard now sits in the same laptop as the Olympus section, with a phone at its left showing the mobile overview; the phone rises in after the laptop with the entrance.
 - **Landscape story:** Echo lands on the open grass of the left hill, like Hygea on the right (it used to sit on the tree).
+
+### Echo behind Hygea; Roadmap in the bar
+- **Landscape story:** Echo now stands on the grass behind Hygea (smaller, further back, well apart), Hygea on the grass in front; neither touches a tree.
+- **Bar:** a "Roadmap" link (to `#percorso`) after AI Engine; on 1024-1439px the words sit closer and on 1024-1199px the logo keeps only its drop, so the seven words fit in both languages.
+- **Roadmap:** the WATER CONNECT PATH kicker is gone; the heading is just "Four stages to market".
