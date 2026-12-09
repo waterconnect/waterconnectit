@@ -301,3 +301,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Hero:** the sensor moved to the right of the scene (it covered the glow), the dashboard upper left is now live (the playground, loaded after the entrance), the lines and pulses are fainter, and the words are fewer: kicker, title, one plain line, the button.
 - **Live demos:** the dashboard's frame is solid (no doodles through it); "Open the full demo" became the hero's "Try the live demo" button.
 - **Phones:** on real phone heights (640-700px under the browser bars) the pinned demos, the story and the hero size their pictures from the screen's height, so the headings no longer slide under the bar and the buttons stay on screen.
+
+### Story devices, Olympus behind the valley, laptop + phone mockups
+- **Hero:** the dashboard moved right, centred over the valley.
+- **Landscape story:** each solution's sensor now lands on the valley in its act (Poseidon, Hygea, Echo; renders of the 3D models, `tools/render_sensors.html`), and the Olympus screen rises from behind the valley with Athena (the Athena view), then turns to the overview with the map with Olympus. The scene is square, with a sky above the valley for the screen.
+- **Olympus and Athena:** the live dashboard sits in a laptop, with a phone beside it showing the same step in the mobile layout (screenshots of the playground, `img/phone/`), both following the steps (client's choice).
+- `tools/cdp_shot.mjs` reads the browser from `CHROME_PATH`.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Render the sensors</title>
+<!-- Renders the three sensor models (assets/models/*.glb) as transparent stills, with the site's lighting
+     (js/devices3d.js): used for the landscape story's sensors (img/story/sensor-*.png). Serve the site
+     (python3 -m http.server 8765), open tools/render_sensors.html?model=poseidon&yaw=-0.5&pitch=0.18&size=900
+     and read window.shot (a PNG data URL) once window.done is true; tools/cdp_shot.mjs-style capture works too. -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>html,body{margin:0;background:transparent}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const name = q.get('model') || 'poseidon', yaw = +(q.get('yaw') || -0.5), pitch = +(q.get('pitch') || 0.18), size = +(q.get('size') || 900);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(size, size); renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-1, 2, 2.2); scene.add(key);
+const rim = new THREE.DirectionalLight(0x24aacc, 2.2); rim.position.set(2.2, 1.2, -1.5); scene.add(rim);
+const g = await new GLTFLoader().loadAsync('../assets/models/' + name + '.glb');
+const box = new THREE.Box3().setFromObject(g.scene), c = box.getCenter(new THREE.Vector3()), r = box.getBoundingSphere(new THREE.Sphere()).radius;
+g.scene.position.copy(c).multiplyScalar(-1);
+const y = new THREE.Group(), p = new THREE.Group(); y.add(g.scene); p.add(y); scene.add(p);
+y.rotation.y = yaw; p.rotation.x = pitch;
+const cam = new THREE.PerspectiveCamera(26, 1, 0.01, 10), half = THREE.MathUtils.degToRad(13);
+cam.position.set(0, 0, r / Math.sin(half) / 1.02); cam.near = cam.position.z / 10; cam.far = cam.position.z * 10; cam.updateProjectionMatrix();
+renderer.render(scene, cam);
+window.shot = renderer.domElement.toDataURL('image/png'); window.done = true;
+</script>
+</body>
+</html>

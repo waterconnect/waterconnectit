@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 const [url, out, W, H, S, wait, sel] = process.argv.slice(2);
 const port = 9300 + Math.floor(Math.random() * 500);
 const prof = process.cwd() + '/.taste-skill/chrome-cdp-' + Date.now();
-const ch = spawn('/snap/bin/chromium', ['--headless=new', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+const ch = spawn(process.env.CHROME_PATH || '/snap/bin/chromium', ['--headless=new', '--no-first-run', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (tabs.length) break; } catch {} await sleep(250); }
