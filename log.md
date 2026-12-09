@@ -328,3 +328,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 ### Athena's anomaly chart always visible
 - In the playground's Athena view the legend sat beside the four figures and wrapped into a tall column, leaving the bar chart about 35px at the dashboard's 1360x860 (so in the site's laptop it looked missing, and on real desktops it came and went with the window size). The legend now has its own row under the figures and the first row is a little taller: the chart is 156-234px at every size tried.
 - The health list is tightened so its last row no longer touches the card's edge, and the story's Athena view (`img/athena*.webp`) is recaptured with the full chart.
+
+### Scrollbars in the theme
+- The page's scrollbar and every inner one (the menu sheet, the playground's lists and panels) now have a cyan thumb on the theme's ground: navy in the dark theme, the light ground in the light one, thin and rounded inside boxes. Chrome and Firefox through `scrollbar-color`, Safari through `::-webkit-scrollbar`. The nav's link row keeps no bar.
+
+### The hero's wave on every load
+- The hero's background wave (the fan of lines and its pulses) was started by CSS once, when the entrance ended: after a reload in a background tab or a return from the browser's history it could stay finished or never show. A small script now plays it after the entrance only with the tab in view, again on every return from the history, and draws it in again whenever the hero comes back on screen after being scrolled away; it rests while off screen. Under reduced motion the lines stand still.
