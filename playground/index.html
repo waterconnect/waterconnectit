@@ -86,8 +86,12 @@ body{overflow:hidden}
 .athena-card b{font-family:var(--name);font-weight:700;letter-spacing:.04em;font-size:14px}
 .athena-card p{font-size:12px;color:var(--ink-2);margin-top:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;flex:none}
-.dot.live{animation:live 2s infinite}
-@keyframes live{0%{box-shadow:0 0 0 0 rgb(52 196 150 / .55)}70%{box-shadow:0 0 0 7px rgb(52 196 150 / 0)}100%{box-shadow:0 0 0 0 rgb(52 196 150 / 0)}}
+.dot.live{position:relative}
+/* the live pulse is a ring that grows and fades (transform + opacity, no repaint; it was an animated box-shadow) */
+.dot.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgb(52 196 150 / .55);animation:live 2s infinite}
+/* the site holds the looping animations (and the data ticks) while its page is moving, so its glides stay smooth */
+html.wc-hold *,html.wc-hold *::before,html.wc-hold *::after{animation-play-state:paused!important}
+@keyframes live{0%{transform:scale(1);opacity:1}70%{transform:scale(2.75);opacity:0}100%{transform:scale(1);opacity:0}}
 .collapse-btn,.back-link{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;color:var(--ink-3);font-weight:500;white-space:nowrap;text-decoration:none}
 .collapse-btn:hover,.back-link:hover{background:var(--tint);color:var(--ink)}
 .menu-btn,.nav a.nav-map,.map-btn,.menu-ctx{display:none}
@@ -1700,7 +1704,7 @@ let alertTimer;
 function scheduleAlert(){ clearTimeout(alertTimer); alertTimer = setTimeout(() => { if(!S.paused && !window.__wcOff) newAlert(); scheduleAlert(); }, 26000 + Math.random() * 8000); }
 
 function tick(){
-  if(S.frozen || S.paused || document.hidden || window.__wcOff) return;   // a hidden tab (or a frame off screen) does no work
+  if(S.frozen || S.paused || document.hidden || window.__wcOff || document.documentElement.classList.contains('wc-hold')) return;   // a hidden tab (or a frame off screen, or one whose page is scrolling) does no work
   S.saved += .35 + Math.random() * .3;
   const ks = $('#kSaved'); if(ks) ks.innerHTML = `${Math.round(S.saved).toLocaleString('en-GB')}<small>m³</small>`;
   $('#rpm').textContent = (1150 + Math.round(Math.random() * 70)).toLocaleString('en-GB');

@@ -385,6 +385,10 @@
   .story__scene { position: relative; aspect-ratio: 1 / 1; width: 100%; transform-origin: 50% 60%; }
   .story__land { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 3 / 2; filter: drop-shadow(0 40px 50px rgb(2 0 20 / .45)); }
   .story__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* every animated part of the scene on its own GPU layer: the scrubbed fades, the drift and the sensors move without
+     repainting the valley and its drop shadow on each frame (the story juddered as it played) */
+  .story__scene { will-change: transform; }
+  .story__layer, .story__shine, .story__sensor, .story__screen { will-change: opacity; }
   .story__clean, .story__tree, .story__flower { opacity: 0; }
   /* Athena's sun starts where the hills hide it whole (+118, +268 on the 1536x1024 canvas) and rises clear of everything */
   .story__sun { transform: translate(7.68%, 26.17%); }
@@ -1280,7 +1284,7 @@
        layout. Each section pins; scrolling steps through its points, and each step drives the dashboard to the view the
        point is about, lighting that panel (window.wcDemo inside the frame). On a desktop the dashboard can be used in
        place; below 1024px it is a picture that follows the steps, and the link opens it whole -->
-  <section class="section demo" id="dashboard" data-sc-act="pin" data-sc-span="3" data-snap="0,.333,.667,1" aria-labelledby="dashboard-h">
+  <section class="section demo" id="dashboard" data-sc-act="pin" data-sc-span="3.25" data-snap="0,.333,.667,1" aria-labelledby="dashboard-h">
     <div class="demo__stage" data-sc-stage>
       <div class="wrap demo__grid">
         <div class="demo__text">
@@ -1307,7 +1311,7 @@
     </div>
   </section>
 
-  <section class="section demo" id="athena" data-sc-act="pin" data-sc-span="2.4" data-snap="0,.5,1" aria-labelledby="athena-h">
+  <section class="section demo" id="athena" data-sc-act="pin" data-sc-span="2.5" data-snap="0,.5,1" aria-labelledby="athena-h">
     <div class="demo__stage" data-sc-stage>
       <div class="wrap demo__grid">
         <div class="demo__text">
@@ -1333,7 +1337,7 @@
     </div>
   </section>
 
-  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="6" aria-labelledby="story-h">
+  <section class="section story" id="paesaggio" data-sc-act="pin" data-sc-span="4.75" aria-labelledby="story-h">
     <div class="story__stage" data-sc-stage>
       <div class="wrap story__grid">
         <div class="story__text">
@@ -1378,7 +1382,7 @@
     </div>
   </section>
 
-  <section class="section percorso" id="percorso" data-sc-act="pin" data-sc-span="2.6" aria-labelledby="percorso-h">
+  <section class="section percorso" id="percorso" data-sc-act="pin" data-sc-span="3.5" aria-labelledby="percorso-h">
     <div class="percorso__stage" data-sc-stage>
     <div class="wrap grid">
       <div class="span-6">
@@ -1760,10 +1764,18 @@
 addEventListener('DOMContentLoaded', function () {
   // one scroll loop: the scroll-driven jobs below (the bar at the footer, the "source to tap" sway, the story steps,
   // the chart) run together once per frame, however many scroll events the frame brings
-  var scrollJobs = [], scrollRaf = 0;
-  function onScroll(fn) { scrollJobs.push(fn); }
+  // With Lenis the jobs run right as it moves the page (lenis.on('scroll') below), in the same frame, so the doodle
+  // ground never trails the page by a frame; the native scroll event (a frame later) then finds them done. Jobs that
+  // only write (late: the doodles' transform) run after the ones that read the layout, so no read is forced
+  var scrollJobs = [], lateJobs = [], scrollRaf = 0, ranAt = null;
+  function onScroll(fn, late) { (late ? lateJobs : scrollJobs).push(fn); }
+  function runJobs() {
+    ranAt = scrollY;
+    for (var i = 0; i < scrollJobs.length; i++) scrollJobs[i]();
+    for (var j = 0; j < lateJobs.length; j++) lateJobs[j]();
+  }
   addEventListener('scroll', function () {
-    if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; for (var i = 0; i < scrollJobs.length; i++) scrollJobs[i](); });
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; if (scrollY !== ranAt) runJobs(); });
   }, { passive: true });
   // the doodle ground follows the page, minus the scroll spent inside pinned stories (their stage stands still, so the
   // doodles do too). Which sections pin is checked on resize; where they are is read each frame (layout settles late)
@@ -1784,7 +1796,7 @@ addEventListener('DOMContentLoaded', function () {
       }
       layer.style.transform = 'translate3d(0,' + -((y - held) % 600) + 'px,0)';
     }
-    onScroll(place); addEventListener('resize', measure); addEventListener('load', measure); measure();
+    onScroll(place, true); addEventListener('resize', measure); addEventListener('load', measure); measure();
   })();
   // smooth scrolling (wheel and trackpad, and touch, which Lenis follows 1:1 so the snapping can decide where a swipe lands): paused while the entrance or the menu holds the page
   (function () {
@@ -1797,7 +1809,16 @@ addEventListener('DOMContentLoaded', function () {
     }
     requestAnimationFrame(raf);
     // ScrollTrigger reads the scroll from Lenis as it glides
-    lenis.on('scroll', function () { if (window.ScrollTrigger) ScrollTrigger.update(); });
+    lenis.on('scroll', function () { if (window.ScrollTrigger) ScrollTrigger.update(); runJobs(); });
+    /* while the page moves, the live dashboards in the frames (hero, #dashboard, #athena) hold their looping animations
+       and their data ticks (html.wc-hold in the playground): each of those repaints re-blurs every frosted card in the
+       frame, which made the glides judder. They resume 200ms after the page stops */
+    var held = false, holdT = 0;
+    function hold(on) {
+      if (on === held) return; held = on;
+      document.querySelectorAll('iframe').forEach(function (f) { try { f.contentDocument.documentElement.classList.toggle('wc-hold', on); } catch (e) {} });
+    }
+    lenis.on('scroll', function () { hold(true); clearTimeout(holdT); holdT = setTimeout(function () { hold(false); }, 200); });
 
     /* snapping: when a gesture ends the page settles with the nearest screen centred. A section of one screen has one
        stop (its centre), a section of two (--h: 2) has two, and where a screen is taller than the viewport, or the
@@ -1875,13 +1896,13 @@ addEventListener('DOMContentLoaded', function () {
        screen (or the pinned roadmap) the wheel scrolls freely; leaving it at its top or bottom steps again. When the
        screen is too short for snapping, only the story steps */
     var lock = false, glided = true, lastWheel = 0, acc = 0, lastTarget = null, lastAbs = 0, tail = false;
-    /* between two stops of the same pinned story the glide eases in and out: unhurried in the landscape story (1.15s
-       wheel, 1.05s touch), so its scrubbed transitions can be watched without a second swipe being swallowed by a long
-       glide (1.6s/1.4s felt too slow); quicker in the roadmap (.9s), whose stages are close together; elsewhere brisk */
+    /* between two stops of the same pinned section (the live demos, the story, the roadmap) the glide eases in and out,
+       at one pace for all of them, wheel and touch alike (STEP; each step is also the same .75 screens of scroll), so
+       the sub-sections feel the same; elsewhere the wheel's glide is brisk */
+    var STEP = 1;
     var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
     function within(steps, a, b) { return steps.filter(function (st) { var lo = st[0] - 2, hi = st[st.length - 1] + 2; return a >= lo && a <= hi && b >= lo && b <= hi; })[0] || null; }
-    function pace(st, story, other) { return !st ? other : st.id === 'paesaggio' ? story : .9; }
     function release() { if (glided && performance.now() - lastWheel > 200) { lock = false; acc = 0; tail = true; } else setTimeout(release, 60); }
     /* touch snaps hard: the page follows the finger, and the moment it lifts the swipe is decided. More than 24px (or a
        quick flick) glides to the next stop in its direction in .55s; less goes back to the nearest stop. Inside a free
@@ -1918,14 +1939,14 @@ addEventListener('DOMContentLoaded', function () {
       snapping = true; clearTimeout(timer);
       // inside a story: slow, to watch the transition; in or out of one: still smooth, never a jolt
       var st = within(s.steps, from, target);
-      lenis.scrollTo(target, { duration: pace(st, 1.05, 1), easing: inOut, onComplete: function () { snapping = false; } });
+      lenis.scrollTo(target, { duration: STEP, easing: inOut, onComplete: function () { snapping = false; } });
       return false;
     }
     window.wcStep = function (d) {
       var ev = d.event;
       if (ev && ev.type.indexOf('touch') === 0) return touchStep(d, ev);
       if (!ev || ev.type !== 'wheel' || ev.ctrlKey || lenis.isStopped) return true;
-      var dy = d.deltaY, y = lenis.targetScroll, s = stops(), dir = dy > 0 ? 1 : -1;
+      var dy = d.deltaY, y = lenis.targetScroll, s = null, dir = dy > 0 ? 1 : -1;
       var now = performance.now(), gap = now - lastWheel, prev = lastAbs;
       lastWheel = now; lastAbs = Math.abs(dy);
       /* after a step, a trackpad's momentum may still be fading when the glide ends: events that keep shrinking are
@@ -1936,6 +1957,8 @@ addEventListener('DOMContentLoaded', function () {
         if (gap < 400 && (lastAbs < prev || lastAbs <= 2)) { ev.preventDefault(); ev.wcStep = true; return false; }
         tail = false;
       }
+      if (lock) { ev.preventDefault(); ev.wcStep = true; return false; }   // a glide is running: no layout reads per event
+      s = stops();
       if (!lock) {
         // a few px of slack: stops are re-measured each gesture and can drift by a handful of px from where the last
         // glide landed; with no slack a gesture at a story's first stop read as outside it and was lost
@@ -1967,7 +1990,7 @@ addEventListener('DOMContentLoaded', function () {
       if (target === undefined) return false;
       lock = true; glided = false; snapping = true; clearTimeout(timer);
       var inSt = within(s.steps, y, target);
-      lenis.scrollTo(target, { duration: pace(inSt, 1.15, .9), easing: inSt ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
+      lenis.scrollTo(target, { duration: inSt ? STEP : .9, easing: inSt ? inOut : outCubic, onComplete: function () { snapping = false; glided = true; } });
       release();
       return false;
     };
@@ -1979,7 +2002,7 @@ addEventListener('DOMContentLoaded', function () {
     // a step of a pinned section was picked (a click, a key, a dot): glide to its stop, eased in and out
     window.wcGo = function (y) {
       snapping = true; clearTimeout(timer); lock = false;
-      lenis.scrollTo(y, { duration: Math.min(1.6, .7 + Math.abs(y - lenis.targetScroll) / innerHeight * .35), easing: inOut, onComplete: function () { snapping = false; } });
+      lenis.scrollTo(y, { duration: Math.min(1.6, STEP * .7 + Math.abs(y - lenis.targetScroll) / innerHeight * .4), easing: inOut, onComplete: function () { snapping = false; } });
     };
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'), id = a && a.getAttribute('href');
@@ -2096,10 +2119,11 @@ addEventListener('DOMContentLoaded', function () {
     var st = document.getElementById('paesaggio'); if (!st) return;
     var items = [].slice.call(st.querySelectorAll('.story__steps > li')), q = function (c) { return st.querySelector(c); }, cur = 0;
     var gs = window.gsap && window.ScrollTrigger;
-    // timeline of 12 units: a rest at the start, then each act takes 1.3 and rests .7 (acts start at 1, 3, 5, 7, 9)
-    var ACT = [1, 3, 5, 7, 9], LEN = 1.3, TOTAL = 12;
+    // timeline of 10 units: each act takes 1.3 between two stops 2 apart (acts start at .5, 2.5, 4.5, 6.5, 8.5), so every
+    // step is the same length of scroll as the live demos' and the roadmap's (.75 screens: data-sc-span 4.75)
+    var ACT = [.5, 2.5, 4.5, 6.5, 8.5], LEN = 1.3, TOTAL = 10;
     // snap stops (fractions of the pin): the start, the rest after each of the first four acts, and the end, which
-    // shows the last act finished. The snapping reads them, so a scroll never stops on a half-done transition
+    // shows the last act finished (all evenly spaced). The snapping reads them, so a scroll never stops on a half-done transition
     st.dataset.snap = [0].concat(ACT.slice(0, -1).map(function (a) { return ((a + LEN + .2) / TOTAL).toFixed(3); }), [1]).join(',');
     function mark() {
       var r = st.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight)) * TOTAL;
@@ -2117,7 +2141,7 @@ addEventListener('DOMContentLoaded', function () {
       // Poseidon: clearer water
       tl.to(q('.story__dirty'), { opacity: 0 }, ACT[0]).to(q('.story__clean'), { opacity: 1 }, ACT[0]);
       if (m) tl.fromTo(q('.story__shine'), { opacity: .8, backgroundPosition: '120% 0' }, { backgroundPosition: '-20% 0', duration: LEN, ease: 'none' }, ACT[0] + .3)
-        .to(q('.story__shine'), { opacity: 0, duration: .3 }, ACT[0] + LEN + .2);
+        .to(q('.story__shine'), { opacity: 0, duration: .3 }, ACT[0] + LEN - .1);
       // Hygea: the green spreads out from the water
       tl.fromTo(q('.story__green'), { '--g': -15 }, { '--g': 120, ease: 'power1.inOut' }, ACT[1]);
       // Echo: the trees grow from their trunks, one after the other
@@ -2213,7 +2237,7 @@ addEventListener('DOMContentLoaded', function () {
     };
     onScroll(go); go();
   }
-  var LIT = steps.map(function (li, i) { return .06 + i * .24; });   // pin progress at which each stage lights
+  var LIT = steps.map(function (li, i) { return .04 + i * .3; });   // pin progress at which each stage lights (its stop, .06 later: .1, .4, .7, 1, steps of .75 screens)
   // the 3D sensor's turn through the roadmap (js/devices3d.js adds it to the stage pose): one full revolution, a
   // pose held at each stage's snap stop. S1 three-quarter on the logo, S2 the other side, S3 from behind and above
   // (antenna, fixing bracket), S4 round to the front again. [yaw, pitch] in radians; between stops it eases in and out
