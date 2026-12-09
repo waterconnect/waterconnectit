@@ -66,7 +66,7 @@ function start() {
 
   const views = canvases.map(function (el) {
     const pose = POSES[el.dataset.pose] || POSES.card;
-    return { el, pose, name: el.dataset.model || 'poseidon', mirrors: [], w: 0, h: 0, dy: 0, dp: 0, vy: 0,
+    return { el, pose, name: el.dataset.model || 'poseidon', mirrors: [], w: 0, h: 0, dy: 0, dp: 0, vy: 0, sy: 0, sp: 0,
       since: Infinity, near: false, seen: false, shown: false, dirty: true, drawn: false, grab: null, obj: null };
   });
 
@@ -77,7 +77,16 @@ function start() {
     if (!stage || !r || r.tagName !== 'CANVAS' || stage.mirrors.indexOf(r) >= 0) return;
     stage.mirrors.push(r); size(stage); stage.dirty = true; kick();
   }
-  addEventListener('wc-rider', addRider); addRider();
+  addEventListener('wc-rider', addRider);
+
+  // the scroll's own turn (the roadmap: index.html sets el.wcTurn = [yaw, pitch] from the pin and calls this). It adds
+  // to the pose, under the drag's turn
+  window.wcTurn = function (el) {
+    const v = views.find(function (x) { return x.el === el; }), t = el.wcTurn;
+    if (!v || !t || (t[0] === v.sy && t[1] === v.sp)) return;
+    v.sy = t[0]; v.sp = t[1]; v.dirty = true; kick();
+  };
+
 
   // sizes: each canvas draws at its CSS size times the screen's density (at most 2)
   function size(v) {
@@ -119,7 +128,7 @@ function start() {
       v.obj = { yaw, pitch, roll };
       v.cam = new THREE.PerspectiveCamera(26, 1, 0.01, 10);
       v.r = m.r;
-      if (!reduce) { v.dy = 1.1; v.since = 1.2; }   // the turn-in, played once it shows
+      if (!reduce && !v.el.wcTurn) { v.dy = 1.1; v.since = 1.2; }   // the turn-in, played once it shows (the roadmap's turns with the scroll instead)
       size(v); v.dirty = true; kick();
     }).catch(off);
   }
@@ -135,8 +144,8 @@ function start() {
     cam.position.set(0, 0, v.r / Math.sin(fit) / v.pose.fill);
     cam.near = cam.position.z / 10; cam.far = cam.position.z * 10;
     cam.updateProjectionMatrix();
-    v.obj.yaw.rotation.y = v.pose.yaw + v.dy;
-    v.obj.pitch.rotation.x = v.pose.pitch + v.dp;
+    v.obj.yaw.rotation.y = v.pose.yaw + v.sy + v.dy;
+    v.obj.pitch.rotation.x = v.pose.pitch + v.sp + v.dp;
     v.obj.roll.rotation.z = v.pose.roll;
     views.forEach(function (x) { if (x.obj) x.obj.roll.visible = x === v; });
     renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
@@ -234,4 +243,7 @@ function start() {
   // the hero waits for the entrance to hand over; the rider for its flight
   new MutationObserver(function () { kick(); }).observe(html, { attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', function () { views.forEach(size); kick(); });
+  // a rider or a scroll turn set before this module ran (the frame loop's state above is ready by now)
+  addRider();
+  views.forEach(function (v) { if (v.el.wcTurn) window.wcTurn(v.el); });
 }

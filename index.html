@@ -1727,6 +1727,20 @@ addEventListener('DOMContentLoaded', function () {
   window.wcRider = rider; dispatchEvent(new Event('wc-rider'));
   var riderW = 0, riderT = '';
   var LIT = steps.map(function (li, i) { return .06 + i * .24; });   // pin progress at which each stage lights
+  // the 3D sensor's turn through the roadmap (js/devices3d.js adds it to the stage pose): one full revolution, a
+  // pose held at each stage's snap stop. S1 three-quarter on the logo, S2 the other side, S3 from behind and above
+  // (antenna, fixing bracket), S4 round to the front again. [yaw, pitch] in radians; between stops it eases in and out
+  var KEY = LIT.map(function (t) { return Math.min(1, t + .06); });
+  var TURN = [[0, 0], [-1.35, .05], [-2.9, .43], [-2 * Math.PI, 0]];
+  function turnAt(p) {
+    if (p <= KEY[0]) return TURN[0];
+    for (var i = 1; i < KEY.length; i++) if (p <= KEY[i]) {
+      var t = ease((p - KEY[i - 1]) / (KEY[i] - KEY[i - 1])), A = TURN[i - 1], B = TURN[i];
+      return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+    }
+    return TURN[TURN.length - 1];
+  }
+  var turnKey = '';
   function frame() {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages
@@ -1741,16 +1755,19 @@ addEventListener('DOMContentLoaded', function () {
     // snap stops just after each stage lights (pinned layouts only), so S4 is held before the page moves on
     var want = innerWidth < 640 ? '' : LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
     if (sec.dataset.snap !== want) sec.dataset.snap = want;
-    // the sensor: from the statement's dock down onto the roadmap, then it turns as the stages pass
+    // the sensor: from the statement's dock down onto the roadmap (spinning in as it flies), then it turns in 3D as
+    // the stages pass
     var on = innerWidth >= 1024 && land.offsetParent !== null;
     html.classList.toggle('has-rider', on);
+    var e = ease(clamp((vh - s.top) / vh)), tq = turnAt(p);
+    var turn = [tq[0] + (on ? (1 - e) * 2.4 : 0), tq[1]], key = turn[0].toFixed(4) + ',' + turn[1].toFixed(4);
+    if (key !== turnKey) { turnKey = key; land.wcTurn = turn; if (window.wcTurn) window.wcTurn(land); }
     if (on) {
       var a = dock.getBoundingClientRect(), b = land.getBoundingClientRect();
-      var e = ease(clamp((vh - s.top) / vh));
       // the image keeps the landing size and is scaled, so moving it never re-lays out or re-paints its shadow
       var k = (a.width + (b.width - a.width) * e) / b.width;
       var x = a.left + (b.left - a.left) * e - (1 - k) * b.width / 2, y = a.top + (b.top - a.top) * e - (1 - k) * b.height / 2;
-      var rot = (1 - e) * -16 + (p - .5) * 12 * e, drop = e >= 1 ? (p - .5) * 60 : 0;
+      var rot = (1 - e) * -16, drop = 0;
       if (riderW !== b.width) { riderW = b.width; rider.style.width = b.width + 'px'; rider.style.height = b.height + 'px'; }
       var tf = 'translate3d(' + x.toFixed(1) + 'px,' + (y + drop).toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
       if (tf !== riderT) { riderT = tf; rider.style.transform = tf; }
