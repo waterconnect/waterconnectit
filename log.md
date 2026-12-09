@@ -291,3 +291,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Hero, split (client's choice):** words left with "Water Intelligence" in cyan and a "Try the live demo" button, the scene right with the 3D sensor large and upright in front of the valley and the dashboard upright behind; the gradient ground and its animated lines stay.
 - **From source to tap is broken:** three photo cards from the deck's slide 5 (glass at the tap, burst pipe, outfall), each with its figure and source (client's choice); the mosaic is gone. One screen on tablets too.
 - **Roadmap sensor:** the callouts pinned to the device are gone (they suggested parts did those jobs); a ring of four arcs lights with the stages, a bead follows the scroll round it and the stage code stands outlined at its corner. The LED flare, the antenna's signal rings (S2) and the scan (S3) stay.
+
+### Sharp photos in "From source to tap is broken"
+- The three photos now come from the pptx originals (720 and 1024px wide) instead of the PDF's Canva upscales, at their own size plus a 560px copy, with a correct `sizes` so the browser fetches the right one.
+- The cards are 4:3 (square on 1024–1279), so the photos are no longer stretched across tall cards; the section's content is centred in its screen.

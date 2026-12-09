@@ -781,13 +781,17 @@
 
   /* ---- the problem (client's choice): the headline and its line on one row, then three photo cards from the deck's
      slide 5, each carrying its figure, its words and its source over a navy fade (white words in both themes) ---- */
-  .problem { display: grid; gap: var(--s-7); align-content: center; }
+  .problem { display: flex; flex-direction: column; justify-content: center; gap: var(--s-7); }
   .problem__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
   .problem__head > h2 { grid-column: 1 / span 7; } .problem__head > p { grid-column: 8 / -1; }
   .problem__head p { margin: 0; max-width: 40ch; }
   #problema .problem__title { margin: 0; font-size: clamp(44px, 3.4vw + 18px, 84px); line-height: 1.02; letter-spacing: -0.035em; }
-  .factcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--gutter);
-    height: clamp(380px, calc(100svh - 420px), 520px); }
+  /* the photographs are the deck's originals at their own size (720 and 1024px wide, from the pptx): the cards are 4:3,
+     so a photo is never blown up past what it holds (it used to be stretched across tall cards and looked grainy) */
+  .factcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--gutter); }
+  .factcard { aspect-ratio: 4 / 3; }
+  /* a small laptop: square cards, so the section still fills its screen (the photos stay near their own size) */
+  @media (min-width: 1024px) and (max-width: 1279px) { .factcard { aspect-ratio: 1 / 1; } }
   .factcard { position: relative; overflow: hidden; border-radius: 20px; isolation: isolate; background: #0e0637; box-shadow: 0 24px 50px -24px rgb(2 0 20 / .8); }
   .factcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
   .factcard::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(14 6 55 / 0) 42%, rgb(14 6 55 / .5) 66%, rgb(14 6 55 / .9) 100%); }
@@ -801,12 +805,12 @@
   @media (max-width: 1023px) {
     .problem__head { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-4); justify-items: center; text-align: center; }
     .problem__head > h2, .problem__head > p { grid-column: 1; }
-    .factcards { height: 420px; }
+    .factcard { aspect-ratio: 3 / 4; max-height: 340px; }
   }
   @media (max-width: 639px) {
     .problem { gap: var(--s-5); }
-    .factcards { grid-template-columns: minmax(0, 1fr); height: auto; }
-    .factcard { aspect-ratio: 16 / 9; }
+    .factcards { grid-template-columns: minmax(0, 1fr); }
+    .factcard { aspect-ratio: 16 / 9; max-height: none; }
     .factcard__value { font-size: 40px; }
     .factcard__name { font-size: 17px; }
   }
@@ -1051,11 +1055,11 @@
         <p>Periodic checks come after the failure. Meanwhile water drains into the ground or reaches homes contaminated.</p>
       </div>
       <ul class="factcards">
-          <li class="factcard"><img src="img/problem/glass-600.webp" srcset="img/problem/glass-600.webp 600w, img/problem/glass.webp 1200w" sizes="(max-width: 1023px) 92vw, 30vw" width="1200" height="634" alt="A glass filled at a kitchen tap" loading="lazy" decoding="async" style="object-position:78% 50%" data-source="client">
+          <li class="factcard"><img src="img/problem/glass-600.webp" srcset="img/problem/glass-600.webp 560w, img/problem/glass.webp 720w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="720" height="480" alt="A glass filled at a kitchen tap" loading="lazy" decoding="async" style="object-position:78% 50%" data-source="client">
             <div class="factcard__body"><span class="factcard__value">2.1B</span><span class="factcard__name">people lack safe water</span><a class="factcard__src" href="https://www.who.int/" rel="noopener">who.int</a></div></li>
-          <li class="factcard"><img src="img/problem/burst-wide-600.webp" srcset="img/problem/burst-wide-600.webp 600w, img/problem/burst-wide.webp 1200w" sizes="(max-width: 1023px) 92vw, 30vw" width="1200" height="634" alt="Water spraying from a burst pipe in the ground" loading="lazy" decoding="async" style="object-position:42% 50%" data-source="client">
+          <li class="factcard"><img src="img/problem/burst-wide-600.webp" srcset="img/problem/burst-wide-600.webp 560w, img/problem/burst-wide.webp 1024w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="1024" height="576" alt="Water spraying from a burst pipe in the ground" loading="lazy" decoding="async" style="object-position:42% 50%" data-source="client">
             <div class="factcard__body"><span class="factcard__value">$14B</span><span class="factcard__name">lost yearly due to leaks</span><a class="factcard__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></div></li>
-          <li class="factcard"><img src="img/problem/outfall-wide-600.webp" srcset="img/problem/outfall-wide-600.webp 600w, img/problem/outfall-wide.webp 1200w" sizes="(max-width: 1023px) 92vw, 30vw" width="1200" height="634" alt="A pipe discharging murky water into a reed bed" loading="lazy" decoding="async" style="object-position:30% 50%" data-source="client">
+          <li class="factcard"><img src="img/problem/outfall-wide-600.webp" srcset="img/problem/outfall-wide-600.webp 560w, img/problem/outfall-wide.webp 1024w" sizes="(max-width: 639px) 92vw, (max-width: 1023px) 56vw, 470px" width="1024" height="683" alt="A pipe discharging murky water into a reed bed" loading="lazy" decoding="async" style="object-position:30% 50%" data-source="client">
             <div class="factcard__body"><span class="factcard__value">40%</span><span class="factcard__name">of losses due to thefts</span><a class="factcard__src" href="https://www.worldbank.org/" rel="noopener">worldbank.org</a></div></li>
       </ul>
     </div>
