@@ -23,7 +23,7 @@ const canvases = [].slice.call(document.querySelectorAll('canvas.dev3d'));
 // each pose: yaw (turn about the upright), pitch (tip towards you), roll (tilt on the screen's plane), fill (how much
 // of the canvas the model's bounding sphere takes)
 const POSES = {
-  hero: { yaw: -0.5, pitch: 0.16, roll: -Math.PI / 6, fill: 1.2 },   // tilted along the hero's 60° line, like the old render
+  hero: { yaw: -0.55, pitch: 0.14, roll: 0, fill: 1.2 },   // upright, three-quarter on its face, in front of the hero's valley
   card: { yaw: -0.42, pitch: 0.14, roll: 0, fill: 1.45 },
   stage: { yaw: 0.5, pitch: 0.12, roll: 0, fill: 1.12 },
 };

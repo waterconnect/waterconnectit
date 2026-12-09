@@ -285,3 +285,9 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Roadmap sensor:** a callout per stage pinned to the housing as it turns (LED, antenna with signal rings, bracket with a scan, LED with a check), and the LED flares as each stage lights (`js/devices3d.js`: `wcProject`, `wcLed`, `wcRedraw`, `wc-drawn`).
 - **Team:** each photo links to the person's LinkedIn (the LinkedIn mark in the corner).
 - **Footer:** the lockup reads WATER CONNECT then the drop, on its right.
+
+### Clickable steps; split hero; photo cards; roadmap ring
+- **Clickable steps:** the steps of every pinned section (the landscape story, Olympus, Athena, the roadmap) glide to their stop when clicked or picked with the keyboard; below 1024px a row of dots under the step in view does the same.
+- **Hero, split (client's choice):** words left with "Water Intelligence" in cyan and a "Try the live demo" button, the scene right with the 3D sensor large and upright in front of the valley and the dashboard upright behind; the gradient ground and its animated lines stay.
+- **From source to tap is broken:** three photo cards from the deck's slide 5 (glass at the tap, burst pipe, outfall), each with its figure and source (client's choice); the mosaic is gone. One screen on tablets too.
+- **Roadmap sensor:** the callouts pinned to the device are gone (they suggested parts did those jobs); a ring of four arcs lights with the stages, a bead follows the scroll round it and the stage code stands outlined at its corner. The LED flare, the antenna's signal rings (S2) and the scan (S3) stay.
