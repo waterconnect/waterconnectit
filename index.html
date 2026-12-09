@@ -918,7 +918,7 @@
   .story__sensor img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgb(2 0 20 / .45)); }
   .story__sensor--poseidon { left: 58%; top: 50%; }
   .story__sensor--hygea { left: 82%; top: 64%; }
-  .story__sensor--echo { left: 33%; top: 62%; }
+  .story__sensor--echo { left: 22%; top: 27%; }   /* on the open grass of the left hill, like Hygea on the right (not on the tree) */
   .story__ping { position: absolute; left: 50%; bottom: -4%; width: 180%; aspect-ratio: 3 / 1; translate: -50% 50%; border-radius: 50%; border: 2px solid rgb(36 170 204 / .9); opacity: 0; }
   .story__sensor, .story__screen { opacity: 0; }
   .story__screen { position: absolute; left: 50%; top: 2%; width: 66%; translate: -50% 0; z-index: 0; }
@@ -950,6 +950,14 @@
   html[data-theme="light"] .mock__lid { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 40px 70px -34px rgb(14 6 55 / .45); }
   html[data-theme="light"] .mock__base { box-shadow: 0 18px 30px -16px rgb(14 6 55 / .4); }
   html[data-theme="light"] .mock__phone { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 26px 44px -20px rgb(14 6 55 / .5); }
+
+  /* ---- hero, round 4 (client's request): the live dashboard in the same laptop as the Olympus section, and a phone with
+     the playground's phone layout at its left, in front of the valley's left edge ---- */
+  .hero--split .hero-scene__dash .mock__lid { padding: 2% 2% 2.8%; border-radius: 12px 12px 4px 4px; }
+  .hero--split .hero-scene__dash .mock__base { margin: 0 -6%; padding-bottom: 3%; border-radius: 2px 2px 10px 10px; }
+  .hero--split .hero-scene__dash .hero-scene__screen { border-radius: 4px; box-shadow: none; }
+  .hero--split .hero-scene__phone { position: absolute; left: 6cqw; right: auto; top: 26cqh; bottom: auto; width: 14cqw; z-index: 2; }
+  @media (max-width: 639px) { .hero--split .hero-scene__phone { left: 2cqw; top: 24cqh; width: 17cqw; } }
 
   /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
      one face, Open Sauce One: Regular for headlines and text, Bold for the emphasised words, card titles, names and
@@ -1126,8 +1134,9 @@
       </div>
       <div class="hero__stage">
         <div class="hero__glow" aria-hidden="true" data-sc-parallax="1.1"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><circle cx="50" cy="50" r="50" fill="url(#orb-glow)"/></svg></div>
-        <div class="hero-scene" role="group" aria-label="The Olympus dashboard, live, behind a green valley with clear water and the Water Connect sensor">
-          <div class="hero-scene__dash"><div class="hero-scene__screen"><img class="hero-scene__shot" src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"><iframe data-src="playground/?embed#overview" title="The Olympus dashboard, live, with illustrative data" tabindex="-1"></iframe></div></div>
+        <div class="hero-scene" role="group" aria-label="The Olympus dashboard, live on a laptop and on a phone, behind a green valley with clear water and the Water Connect sensor">
+          <div class="hero-scene__dash"><div class="mock__lid"><div class="hero-scene__screen"><img class="hero-scene__shot" src="img/dashboard-640.webp" srcset="img/dashboard-640.webp 640w, img/dashboard.webp 1600w" sizes="(max-width: 1023px) 60vw, 40vw" alt="" width="1600" height="753" fetchpriority="high"><iframe data-src="playground/?embed#overview" title="The Olympus dashboard, live, with illustrative data" tabindex="-1"></iframe></div></div><div class="mock__base" aria-hidden="true"></div></div>
+          <div class="hero-scene__phone mock__phone" aria-hidden="true"><div class="mock__phone-screen"><img class="is-on" src="img/phone/cost.webp" width="780" height="1688" alt="" decoding="async" fetchpriority="low"></div></div>
           <div class="hero-scene__device"><canvas class="dev3d" data-model="poseidon" data-pose="hero" aria-hidden="true"></canvas></div>
           <img class="hero-scene__valley" src="img/hero-valley.webp" srcset="img/hero-valley-768.webp 768w, img/hero-valley.webp 1536w" sizes="(max-width: 1023px) 90vw, 55vw" alt="" width="1536" height="1024" fetchpriority="high">
         </div>
@@ -1407,7 +1416,7 @@
     ['.nav__toggle', 0, 'aria-label', 'Menu'],
     ['#hero-h', 0, 'html', '<span class="kicker">Dai sistemi guasti alle reti intelligenti</span> L’era della <span class="hl">Water Intelligence</span> inizia qui'],
     ['.hero__lead', 0, 'html', 'Soluzione IoT intelligente per il monitoraggio di inquinamento e perdite'],
-    ['.hero-scene', 0, 'aria-label', 'La dashboard Olympus, dal vivo, dietro una valle verde con l’acqua limpida e il sensore Water Connect'],
+    ['.hero-scene', 0, 'aria-label', 'La dashboard Olympus, dal vivo su un portatile e su un telefono, dietro una valle verde con l’acqua limpida e il sensore Water Connect'],
     ['.hero__cta .btn__label', 0, 'html', 'Prova la demo live'],
     ['#problema-h', 0, 'html', '<span class="hl">Dalla fonte al rubinetto, il sistema è</span> <strong>rotto</strong>'],
     ['#problema .section-head p', 0, 'html', 'I controlli periodici arrivano dopo il guasto. Nel frattempo l’acqua si disperde nel terreno o arriva contaminata nelle case.'],
@@ -1598,17 +1607,19 @@
 (function () {
   var html = document.documentElement, scene = document.querySelector('.hero-scene');
   if (!scene || !window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var valley = scene.querySelector('.hero-scene__valley'), dash = scene.querySelector('.hero-scene__dash'), dev = scene.querySelector('.hero-scene__device');
+  var valley = scene.querySelector('.hero-scene__valley'), dash = scene.querySelector('.hero-scene__dash'), dev = scene.querySelector('.hero-scene__device'), phone = scene.querySelector('.hero-scene__phone');
   gsap.set(valley, { opacity: 0, scale: .4 });
   gsap.set(dash, { opacity: 0, scale: .7, xPercent: 18 });
   gsap.set(dev, { opacity: 0, scale: .7, xPercent: -18 });
+  if (phone) gsap.set(phone, { opacity: 0, y: 30 });
   var played = false;
   function play() {
     if (played) return; played = true;
     gsap.timeline({ delay: .15 })
       .to(valley, { opacity: 1, scale: 1, duration: 1, ease: 'power3.out' }, 0)
       .to(dash, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .35)
-      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5);
+      .to(dev, { opacity: 1, scale: 1, xPercent: 0, duration: .9, ease: 'power3.out' }, .5)
+      .to(phone || {}, { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, .65);
   }
   if (!html.classList.contains('intro-on')) { play(); return; }
   new MutationObserver(function (m, o) { if (!html.classList.contains('intro-on')) { o.disconnect(); play(); } }).observe(html, { attributes: true, attributeFilter: ['class'] });
