@@ -316,3 +316,7 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 - **Landscape story:** Echo now stands on the grass behind Hygea (smaller, further back, well apart), Hygea on the grass in front; neither touches a tree.
 - **Bar:** a "Roadmap" link (to `#percorso`) after AI Engine; on 1024-1439px the words sit closer and on 1024-1199px the logo keeps only its drop, so the seven words fit in both languages.
 - **Roadmap:** the WATER CONNECT PATH kicker is gone; the heading is just "Four stages to market".
+
+### Poseidon in the river; the roadmap's device on phones
+- **Landscape story:** Poseidon now lands in the river, Hygea on the grass right of the river (it sat on the valley's edge), Echo on the grass behind it.
+- **Roadmap on phones:** pinned like the story and the demos, with the 3D sensor in its ring and its moves (LED flare, signal rings, scan), the current stage and dots to pick a stage; it was unpinned and the sensor hidden under 640px. Under reduced motion it scrolls as a plain section.

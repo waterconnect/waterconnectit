@@ -290,7 +290,6 @@
     .pics .pic-tall { display: none; }
     .steps > li { padding-block: var(--s-6); grid-template-columns: 44px minmax(0, 1fr); }
     .steps .step-num { width: 40px; height: 40px; }
-    .device-stage { display: none; }
     #team .tile__head h3 { font-size: 16px; }
     #team .tile__facts { font-size: 14px; }
     .hero--product h1 { font-size: 34px; }
@@ -345,7 +344,6 @@
   .steps .step-num { position: relative; z-index: 1; }
   /* on a phone the four stages are taller than one screen: the roadmap scrolls as a normal section (no pin) and each
      stage lights as it comes into view */
-  @media (max-width: 639px) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
 
   /* the orb layer: under the section's content, never catching the pointer */
   main > section, footer.closing { position: relative; }
@@ -920,8 +918,8 @@
      turns to the overview with the map with Olympus. Positions are on the valley's 1536x1024 canvas, in % ---- */
   .story__sensor { position: absolute; width: 11%; translate: -50% -100%; pointer-events: none; z-index: 2; }
   .story__sensor img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgb(2 0 20 / .45)); }
-  .story__sensor--poseidon { left: 58%; top: 50%; }
-  .story__sensor--hygea { left: 83%; top: 78%; }
+  .story__sensor--poseidon { left: 50%; top: 76%; }   /* in the river, where it measures the water */
+  .story__sensor--hygea { left: 77%; top: 69%; }   /* on the grass right of the river, inside the valley */
   /* Echo on the grass behind Hygea, further back (smaller, under it), well apart from it, clear of the trees */
   .story__sensor--echo { left: 86%; top: 56%; width: 9%; z-index: 1; }
   .story__ping { position: absolute; left: 50%; bottom: -4%; width: 180%; aspect-ratio: 3 / 1; translate: -50% 50%; border-radius: 50%; border: 2px solid rgb(36 170 204 / .9); opacity: 0; }
@@ -963,6 +961,29 @@
   .hero--split .hero-scene__dash .hero-scene__screen { border-radius: 4px; box-shadow: none; }
   .hero--split .hero-scene__phone { position: absolute; left: 6cqw; right: auto; top: 26cqh; bottom: auto; width: 14cqw; z-index: 2; }
   @media (max-width: 639px) { .hero--split .hero-scene__phone { left: 2cqw; top: 24cqh; width: 17cqw; } }
+
+  /* ---- the roadmap on a phone (client's request: the sensor and its moves were hidden there): pinned like the story
+     and the demos, the heading, the sensor in its ring (sized from the screen's height), the stage in view and the dots ---- */
+  #percorso .stepdots { display: none; }
+  @media (max-width: 639px) {
+    .percorso__stage > .wrap.grid { grid-template-rows: auto auto auto auto; align-content: center; row-gap: var(--s-3); }
+    .percorso__stage > .wrap.grid > .span-6:first-child { display: contents; }
+    #percorso .section-head, #percorso .steps, #percorso .device-stage, #percorso .stepdots { grid-column: 1 / -1; }
+    #percorso .section-head { grid-row: 1; margin: 0; text-align: center; }
+    #percorso .section-head h2 { font-size: 28px; }
+    #percorso .device-stage { --dsz: clamp(170px, calc(100svh - var(--padt) - var(--padb) - var(--bar) - 300px), 320px); grid-row: 2; display: grid; place-items: center; min-height: 0; margin: 0; height: var(--dsz); }
+    #percorso .device-stage .dev3d { width: calc(var(--dsz) * .86); height: calc(var(--dsz) * .86); }   /* explicit: a canvas sized 'auto' grows with its own pixels */
+    #percorso .orbit { width: var(--dsz); height: var(--dsz); }
+    #percorso .orbit__code { font-size: 48px; }
+    #percorso .steps { grid-row: 3; margin: 0; display: grid; grid-template-areas: "step"; }
+    #percorso .steps > li { grid-area: step; border: 0; padding-block: var(--s-2); }
+    #percorso .steps > li:not(.is-cur) { opacity: 0 !important; visibility: hidden; }
+    #percorso .stepdots { grid-row: 4; display: flex; justify-content: center; gap: 4px; }
+  }
+  /* reduced motion on a phone: no pin and no stage is current, so the roadmap scrolls as a plain section with all four stages */
+  @media (max-width: 639px) and (prefers-reduced-motion: reduce) { #percorso.percorso { height: auto !important; } #percorso [data-sc-stage] { position: relative; height: auto; overflow: visible; } }
+  /* no script (reduced motion): no stage is current, so all four show, one under the other */
+  @media (max-width: 639px) { #percorso .steps:not(:has(.is-cur)) { grid-template-areas: none; } #percorso .steps:not(:has(.is-cur)) > li { grid-area: auto; opacity: 1 !important; visibility: visible; } }
 
   /* ---- the decks' look (WaterConnectPitchDark.pdf / WaterConnectPitchLight.pdf) ----
      one face, Open Sauce One: Regular for headlines and text, Bold for the emphasised words, card titles, names and
@@ -2087,8 +2108,7 @@ addEventListener('DOMContentLoaded', function () {
         li.addEventListener('click', function (e) { if (e.target.closest('a')) return; go(sec, i); });
         li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(sec, i); } });
       });
-      if (d[0] === '#percorso') return;
-      var host = sec.querySelector(d[0] === '#paesaggio' ? '.story__steps' : '.demo__steps');
+      var host = sec.querySelector(d[0] === '#paesaggio' ? '.story__steps' : d[0] === '#percorso' ? '.steps' : '.demo__steps');
       var dots = document.createElement('div'); dots.className = 'stepdots';
       dots.innerHTML = items.map(function (li, i) { return '<button type="button" aria-label="' + (li.querySelector('h3, .rows__name') || li).firstChild.textContent.trim() + '"></button>'; }).join('');
       host.after(dots);
@@ -2096,7 +2116,7 @@ addEventListener('DOMContentLoaded', function () {
       btns.forEach(function (b, i) { b.addEventListener('click', function () { go(sec, i); }); });
       // the dots are named after their steps, in the language on screen
       addEventListener('wc-lang', function () { btns.forEach(function (b, i) { b.setAttribute('aria-label', (items[i].querySelector('h3, .rows__name') || items[i]).firstChild.textContent.trim()); }); });
-      function mark() { var on = items.findIndex(function (li) { return li.classList.contains('is-on'); }); btns.forEach(function (b, i) { b.classList.toggle('is-on', i === on); }); }
+      function mark() { var on = items.findIndex(function (li) { return li.classList.contains('is-cur'); }); if (on < 0) on = items.findIndex(function (li) { return li.classList.contains('is-on'); }); btns.forEach(function (b, i) { b.classList.toggle('is-on', i === on); }); }
       new MutationObserver(mark).observe(host, { subtree: true, attributes: true, attributeFilter: ['class'] }); mark();
     });
   })();
@@ -2167,19 +2187,14 @@ addEventListener('DOMContentLoaded', function () {
     var vh = innerHeight, s = sec.getBoundingClientRect();
     // the roadmap: pin progress lights the stages
     var p = clamp(-s.top / Math.max(1, s.height - vh));
-    if (innerWidth < 640) {
-      // no pin on a phone: a stage lights when it reaches the lower third of the screen
-      var line = vh * .72;
-      steps.forEach(function (li) { li.classList.toggle('is-on', li.getBoundingClientRect().top < line); });
-    } else {
-      steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= LIT[i]); });
-    }
-    // the ring and the sensor's moves: the last stage lit (none before S1, none where the sensor isn't shown)
+    steps.forEach(function (li, i) { li.classList.toggle('is-on', p >= LIT[i]); });
+    // the ring and the sensor's moves: the last stage lit (none before S1); on a phone only that stage shows (is-cur)
     var lit = -1; LIT.forEach(function (t, i) { if (p >= t) lit = i; });
-    stageHud(land.offsetParent !== null && innerWidth >= 640 ? lit : -1);
+    steps.forEach(function (li, i) { li.classList.toggle('is-cur', i === Math.max(0, lit)); });
+    stageHud(land.offsetParent !== null ? lit : -1);
     if (bead) bead.style.setProperty('--turn', (clamp((p - LIT[0] + .06) / (1 - LIT[0] + .06)) * 360).toFixed(1) + 'deg');
     // snap stops just after each stage lights (pinned layouts only), so S4 is held before the page moves on
-    var want = innerWidth < 640 ? '' : LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
+    var want = LIT.map(function (t) { return Math.min(1, t + .06).toFixed(2); }).join(',');
     if (sec.dataset.snap !== want) sec.dataset.snap = want;
     // the sensor turns in 3D as the stages pass
     var tq = turnAt(p), key = tq[0].toFixed(4) + ',' + tq[1].toFixed(4);
