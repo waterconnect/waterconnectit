@@ -334,3 +334,10 @@ The major changes to the site, newest at the bottom. Each entry gives the date, 
 
 ### The hero's wave on every load
 - The hero's background wave (the fan of lines and its pulses) was started by CSS once, when the entrance ended: after a reload in a background tab or a return from the browser's history it could stay finished or never show. A small script now plays it after the entrance only with the tab in view, again on every return from the history, and draws it in again whenever the hero comes back on screen after being scrolled away; it rests while off screen. Under reduced motion the lines stand still.
+
+## 2026-12-09
+
+### Three fixes in the playground
+- **Alert centre:** every column after the alert's name was shifted one place (the time cell was hidden with the secondary lines) and the names were cut to one letter; the time shows again and the columns fit.
+- **Node detail:** the header's name, badges and health ring overlapped at desktop sizes; the name now sits over its badges and the energy line may wrap. Both were visible in the site's laptop at Risk Mitigation and Real-Time Tracking.
+- **Map:** opened on another view, the playground built its map hidden and showed it empty on the overview; it's now built once it's on screen.

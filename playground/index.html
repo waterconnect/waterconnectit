@@ -305,11 +305,14 @@ body{overflow:hidden}
 .nsel select{appearance:none;-webkit-appearance:none;background:var(--tint-2);border:0;color:var(--ink);font:inherit;font-weight:500;height:40px;padding:0 38px 0 14px;border-radius:12px;cursor:pointer;font-family:var(--mono);font-size:14px}
 .nsel select option{background:var(--navy);color:var(--ink)}
 .nsel::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);pointer-events:none}
-.nhead .nm{font-size:18px;font-weight:600;line-height:1.2}
+.nhead .nm{font-size:18px;font-weight:600;line-height:1.2;white-space:nowrap}
+.nhead .nid{flex:none;display:flex;flex-direction:column;gap:5px;min-width:0}
+.nhead .nbadges{display:flex;gap:8px;align-items:center}
 .nhead .loc{font-size:13px;color:var(--ink-3)}
-.nmeta{display:flex;gap:22px;margin-left:auto;align-items:center}
+.nmeta{display:flex;gap:18px;margin-left:auto;align-items:center}
 .nmeta .k{font-size:12px;color:var(--ink-3);font-weight:500}
 .nmeta .vv{font-size:14px;font-weight:600;white-space:nowrap}
+.nmeta .vv.wrap{white-space:normal;max-width:150px;line-height:1.25}
 .cgrid{display:grid;gap:var(--gap);min-height:0;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
 .cgrid.two{grid-template-columns:repeat(2,1fr)}
 .cc{padding:14px 16px 12px}
@@ -377,14 +380,14 @@ body{overflow:hidden}
 .afc .fc-head b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 
 /* alerts view */
-#v-alerts{grid-template-columns:1fr 480px;grid-template-rows:auto 1fr;gap:var(--gap)}
+#v-alerts{grid-template-columns:1fr 420px;grid-template-rows:auto 1fr;gap:var(--gap)}
 .afilters{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 14px;flex-direction:row;flex-wrap:wrap;overflow:visible}
 .search{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:var(--tint-2);width:260px}
 .search input{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;outline:none;width:100%}
 .search input::placeholder{color:var(--ink-3)}
 .fsep{width:1px;height:24px;background:var(--line)}
 .atable{overflow:hidden}
-.thead,.trow{display:grid;grid-template-columns:104px 1.35fr 1.4fr 84px 120px 118px;gap:14px;align-items:center;padding:0 18px}
+.thead,.trow{display:grid;grid-template-columns:92px 1.4fr 1fr 52px 84px 108px;gap:12px;align-items:center;padding:0 18px}
 .thead{height:44px;box-shadow:0 1px 0 var(--line);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .tbody{flex:1;overflow:auto}
 .trow{min-height:58px;box-shadow:0 1px 0 var(--line);cursor:pointer;transition:background .12s;position:relative}
@@ -392,6 +395,7 @@ body{overflow:hidden}
 .trow.sel{background:rgb(36 170 204 / .14)}
 .trow.sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--cyan);border-radius:0 3px 3px 0}
 .trow .t1{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tm2{font-size:12px;color:var(--ink-2);white-space:nowrap}
 .trow .t2{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow.resolved{opacity:.6}
 .stt{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
@@ -1081,7 +1085,9 @@ function loadMapLibs(){
   })), Promise.resolve());
   return mapLibs;
 }
-function ensureMap(){ return loadMapLibs().then(() => { if(!map){ initMap(); if(mapMode && small()){ map.invalidateSize(); fitCtx(); } } }); }
+// the libraries may load early, but the map is built only once its box is on screen: built hidden (the page opened on
+// another view), it had no size, and the clusters and the basemap came up empty when the overview was shown
+function ensureMap(){ return loadMapLibs().then(() => { if(!map && $('#map').offsetParent){ initMap(); if(mapMode && small()){ map.invalidateSize(); fitCtx(); } } }); }
 function initMap(){
   map = L.map('map', {zoomControl:false, maxZoom:18, minZoom:7, zoomSnap:.25, zoomDelta:.5, attributionControl:true, fadeAnimation:!RM, zoomAnimation:!RM, markerZoomAnimation:!RM});
   map.on('click', () => { if($('.map-card').classList.contains('filters-open')) $('#mapBtn').click(); });   // a tap on the map closes the filters
@@ -1194,7 +1200,7 @@ $('#statusChips').addEventListener('click', e => { const b = e.target.closest('b
 
 function selectNode(id, fly = true){
   if(small() && !mapMode){ location.hash = 'map'; setTimeout(() => selectNode(id, fly), 80); return; }
-  if(!map){ ensureMap().then(() => selectNode(id, fly)); return; }
+  if(!map){ ensureMap().then(() => { if(map) selectNode(id, fly); }); return; }
   const prev = S.selected; S.selected = id;
   const n = NODE[id];
   if(prev && markers[prev]) markers[prev].setIcon(nodeIcon(NODE[prev]));
@@ -1504,12 +1510,12 @@ function renderNode(){
   $('#nhead').innerHTML = `
     ${shapeSVG(n.type, stFill(n), 44)}
     <div class="nsel"><select id="nodeSel" aria-label="Choose node">${opts}</select></div>
-    <div style="min-width:0"><div style="display:flex;gap:8px;align-items:center"><span class="nm">${n.name}</span><span class="tbadge ${n.type}">${TYPE_NAME[n.type]}</span><span class="stpill ${st}">${st === 'offline' ? 'Offline' : st[0].toUpperCase() + st.slice(1)}</span></div>
+    <div class="nid"><span class="nm">${n.name}</span><div class="nbadges"><span class="tbadge ${n.type}">${TYPE_NAME[n.type]}</span><span class="stpill ${st}">${st === 'offline' ? 'Offline' : st[0].toUpperCase() + st.slice(1)}</span></div>
       <div class="loc">${NODE_WHERE(n)} · ${TYPE_ROLE[n.type]}</div></div>
     <div class="nmeta">
       ${ringSVG(n.health, 48, 5)}
       <div><div class="k">Battery</div><div class="vv">${battIcon(n.battery)}${n.battery}%</div></div>
-      <div><div class="k">Energy</div><div class="vv">${n.offline ? 'Solar · +0.1 W' : n.harvest}</div></div>
+      <div><div class="k">Energy</div><div class="vv wrap">${n.offline ? 'Solar · +0.1 W' : n.harvest}</div></div>
       <div><div class="k">Signal · ${n.link}</div><div class="vv">${signalBars(n.rssi)}${n.rssi} dBm</div></div>
       <div><div class="k">Last update</div><div class="vv" id="nLast">${n.offline ? '6 h ago' : ago(t - n.lag * 1000)}</div></div>
       <div class="seg sm" id="rangeSeg">${Object.keys(RANGES).map(r => `<button data-r="${r}" class="${r === S.range ? 'on' : ''}">${r}</button>`).join('')}</div>
@@ -1624,7 +1630,7 @@ function renderAlerts(){
     <div><span class="sev ${a.sev}">${a.sev}</span></div>
     <div style="min-width:0"><div class="t1">${KIND[a.kind]}</div><div class="t2">${a.title}</div></div>
     <div style="min-width:0"><div class="t1 mono" style="font-size:13px;color:var(--cyan-2)">${n.id}</div><div class="t2">${n.type === 'poseidon' ? n.name : `${n.town} · ${n.name}`}</div></div>
-    <div class="t2" style="color:var(--ink-2)">${fmtWhen(a.t)}</div>
+    <div class="tm2">${fmtWhen(a.t)}</div>
     <div><span class="conf">${a.conf}% <i style="--w:${a.conf}%"></i></span></div>
     <div><span class="stt ${a.status}">${stl[a.status]}</span></div></div>`; }).join('') || `<p class="muted" style="padding:20px 18px">No alerts match these filters.</p>`;
   renderAlertDetail();
